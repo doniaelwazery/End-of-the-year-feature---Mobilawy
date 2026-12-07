@@ -1,0 +1,25 @@
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# Xcode / SwiftPM
+ios/.build/
+ios/.swiftpm/
+ios/Example/*.xcodeproj/
+xcuserdata/
+DerivedData/
+*.xcresult
+
+# Gradle / Android Studio
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.cxx/
+.kotlin/
+
+# Proprietary fonts are not committed (public repo). See README "Fonts".
+*.otf
+*.ttf

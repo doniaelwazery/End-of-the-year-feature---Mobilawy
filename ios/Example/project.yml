@@ -1,0 +1,30 @@
+# Generate the Xcode project with:  brew install xcodegen && cd ios/Example && xcodegen
+name: WrappedExample
+options:
+  bundleIdPrefix: com.mobilawy
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  MobilawyWrapped:
+    path: ..
+targets:
+  WrappedExample:
+    type: application
+    platform: iOS
+    sources:
+      - WrappedExample
+      - path: ../../shared/samples
+        buildPhase: resources
+    dependencies:
+      - package: MobilawyWrapped
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mobilawy.wrapped.example
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "This lets you save your Wrapped story image to your Photos library."
+        CODE_SIGNING_ALLOWED: NO
+        SWIFT_VERSION: "5.0"

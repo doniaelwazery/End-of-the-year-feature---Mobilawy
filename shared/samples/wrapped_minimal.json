@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "year": 2026,
+  "currency": "EGP",
+  "user": {
+    "firstName": "Salma"
+  },
+  "fuel": {
+    "litres": 85,
+    "fillUps": 3
+  },
+  "tier": {
+    "current": { "code": "platinum", "name": "Platinum" }
+  },
+  "rank": { "topPercent": 62 }
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "year": 2026,
+  "currency": "EGP",
+  "user": {
+    "firstName": "Karim",
+    "cardName": "KARIM A."
+  },
+  "fuel": {
+    "litres": 1320,
+    "fillUps": 48,
+    "favoriteGrade": "Mobil 92",
+    "peakMonth": 8,
+    "roadTrip": { "count": 6, "from": "Cairo", "to": "Aswan" }
+  },
+  "oil": {
+    "changes": 3,
+    "product": "Mobil Super 3000",
+    "viscosity": "5W-30",
+    "litres": 12,
+    "avgKmBetweenChanges": 5100,
+    "months": [2, 6, 10]
+  },
+  "services": {
+    "visits": 7,
+    "spent": 4350,
+    "top": [
+      { "name": "Oil change", "count": 3 },
+      { "name": "Car wash", "count": 2 },
+      { "name": "Tyre repair", "count": 1 },
+      { "name": "Battery check", "count": 1 }
+    ]
+  },
+  "loyalty": {
+    "pointsEarned": 12450,
+    "pointsRedeemed": 9200,
+    "coins": 860,
+    "cashback": 1800
+  },
+  "tier": {
+    "current": { "code": "gold", "name": "Gold" },
+    "next": { "code": "platinum", "name": "Platinum" },
+    "progress": 75,
+    "target": 100
+  },
+  "offers": {
+    "redeemed": 9,
+    "saved": 640,
+    "top": [
+      { "title": "Car wash", "badge": "50%", "uses": 4 },
+      { "title": "Coffee", "badge": "FREE", "uses": 3 },
+      { "title": "Oil change", "badge": "20%", "uses": 2 }
+    ]
+  },
+  "rank": { "topPercent": 5 },
+  "shareLink": "https://mobilawy.com/wrapped"
+}

@@ -1,0 +1,120 @@
+/*
+  Mobilawy Wrapped — English copy.
+  Keep keys in sync with android/wrapped/src/main/res/values/strings.xml.
+  Text between ** and ** is emphasised (bold or highlighted). Translators can move it.
+  Plurals live in Localizable.stringsdict.
+*/
+
+/* Shared */
+"money" = "%1$@ %2$@";
+"wrapped.tag" = "Wrapped %@";
+"share.pill" = "Share this story";
+"a11y.close" = "Close";
+"a11y.paused" = "Paused";
+"a11y.next" = "Next story";
+"a11y.previous" = "Previous story";
+"a11y.progress" = "Story %1$d of %2$d";
+
+/* Marquees (shown in capitals) */
+"marquee.wrapped" = "WRAPPED %@";
+"marquee.yearWrapped" = "%@ WRAPPED";
+"marquee.fullTank" = "FULL TANK";
+"marquee.brand" = "MOBILAWY";
+"marquee.onTheRoad" = "ON THE ROAD";
+
+/* 1 · Intro */
+"intro.title" = "%1$@, your %2$@ on Mobilawy is wrapped.";
+"intro.body" = "Fuel, oil, services, points and offers. Let’s rev through it.";
+"intro.cta" = "Start the ride";
+
+/* 2 · Quiz */
+"quiz.eyebrow" = "Quick guess";
+"quiz.question" = "How many litres did you pump this year?";
+"quiz.option" = "%@ L";
+"quiz.right" = "You got it ✓";
+"quiz.wrong" = "Not quite";
+"quiz.hint" = "Tap an answer to reveal";
+
+/* 3 · Fuel */
+"fuel.a11y" = "%@ litres";
+"fuel.unit" = "litres of Mobil fuel";
+"fuel.favoriteGrade" = "%@ fan";
+"fuel.peakMonth" = "Peak month: %@";
+
+/* 4 · Oil */
+"oil.eyebrow" = "Your oil year";
+"oil.grade" = "%@, your go-to grade";
+"oil.productCaption" = "your go-to oil";
+"oil.litres.value" = "%@ litres";
+"oil.litres.caption" = "of oil poured in %@";
+"oil.km.value" = "%@ km";
+"oil.km.caption" = "between changes, on average";
+"oil.timeline.a11y" = "Oil changes in %@";
+
+/* 5 · Services */
+"services.eyebrow" = "Maintenance";
+"services.title" = "Your top services";
+"services.count" = "× %@";
+
+/* 6 · Loyalty */
+"loyalty.eyebrow" = "Loyalty program";
+"loyalty.title" = "Your loyalty paid you back";
+"loyalty.points" = "Points";
+"loyalty.points.caption" = "earned, %@ redeemed";
+"loyalty.points.captionNoRedeem" = "earned this year";
+"loyalty.coins" = "Coins";
+"loyalty.coins.caption" = "from fill-ups";
+"loyalty.money" = "Money";
+"loyalty.money.caption" = "back in your wallet";
+
+/* 7 · Tier */
+"tier.eyebrow" = "Your Mobilawy tier";
+"tier.title" = "You’re a %@ member";
+"tier.member" = "%@ · MOBILAWY MEMBER";
+"tier.progress" = "%1$@ / %2$@ fill-ups";
+"tier.nudge.body" = "Keep filling up with Mobil in %@ and you’re there.";
+"tier.top.title" = "You’re on our top tier";
+"tier.top.body" = "Thanks for riding with Mobil all year. See you on the road in %@.";
+"tier.unknown.body" = "Keep filling up with Mobil to reach %@.";
+"tier.card.a11y" = "%@ membership card";
+
+/* 8 · Offers */
+"offers.fave" = "your fave";
+"offers.goto" = "%@ was your go-to deal";
+"offers.saved" = "You saved %@";
+
+/* 9–10 · Rank */
+"suspense.title" = "Out of every Mobilawy driver in Egypt, you ranked…";
+"rank.eyebrow" = "Drumroll over";
+"rank.top" = "TOP";
+"rank.value" = "%@%%";
+"rank.caption" = "of Mobilawy drivers in %@";
+"rank.basis" = "Based on litres pumped, points earned and service visits.";
+"rank.a11y" = "Top %@ percent";
+
+/* 11 · Summary */
+"summary.tag" = "WRAPPED · %@";
+"summary.whoRank" = "%1$@’s year: **Top %2$@%%** on the road";
+"summary.who" = "%1$@’s %2$@ on the road";
+"summary.fuel" = "Fuel";
+"summary.fuel.value" = "%@ L";
+"summary.oil" = "Oil changes";
+"summary.services" = "Services";
+"summary.points" = "Points";
+"summary.coins" = "Coins";
+"summary.money" = "Money";
+"summary.offers" = "Offers grabbed";
+"summary.share" = "Share My Wrapped";
+"summary.replay" = "Watch Again";
+
+/* Share image */
+"share.headline" = "%1$@’s %2$@\non the road";
+"share.footer" = "Get your %@ Wrapped in the Mobilawy app";
+"share.text" = "My %@ on Mobilawy";
+
+/* Home banner */
+"banner.marquee" = "WRAPPED %@ · FULL TANK ·";
+"banner.title" = "Your %@ Wrapped is here";
+"banner.cta" = "See your year →";
+"banner.new" = "NEW";
+"banner.a11y" = "Open your %@ Wrapped";
