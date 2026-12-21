@@ -32,13 +32,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mobilawy.wrapped.WrappedBanner
 import com.mobilawy.wrapped.WrappedConfig
 import com.mobilawy.wrapped.WrappedCover
 import com.mobilawy.wrapped.WrappedData
-import com.mobilawy.wrapped.WrappedEvent
 
 /**
  * Demo host app. Shows how the real Mobilawy app should wire the feature:
@@ -58,8 +58,8 @@ private fun SampleApp() {
     var sampleFile by rememberSaveable { mutableStateOf("wrapped_full.json") }
     var isMoreTab by rememberSaveable { mutableStateOf(false) }
     var showWrapUp by rememberSaveable { mutableStateOf(false) }
-    // The real app should store this per user (e.g. DataStore), so the banner stays small.
-    var isAnswered by rememberSaveable { mutableStateOf(false) }
+    // The real app already knows if the KM card should show.
+    var showsKm by rememberSaveable { mutableStateOf(true) }
 
     // In the real app: fetch from the API, then WrappedData.decode(json).
     val data = remember(sampleFile) {
@@ -69,7 +69,6 @@ private fun SampleApp() {
         WrappedConfig(onEvent = {
             // Forward to your analytics SDK here.
             Log.d("Wrap-up", it.toString())
-            if (it is WrappedEvent.QuizAnswered) isAnswered = true
         })
     }
 
@@ -80,24 +79,30 @@ private fun SampleApp() {
                 .background(Color(0xFFF1F2F2))
                 .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
-            // Both tabs share the data and the answered state, so the banner shrinks in both.
-            val banner = @Composable {
-                WrappedBanner(data = data, onClick = { showWrapUp = true }, isAnswered = isAnswered, config = config)
+            val banner: @Composable (Dp) -> Unit = { height ->
+                WrappedBanner(data = data, onClick = { showWrapUp = true }, height = height, config = config)
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (isMoreTab) {
-                    MoreScreen(banner)
+                    MoreScreen { banner(98.dp) }
                 } else {
-                    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                        BasicText("Home", style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.fillMaxSize().padding(vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        BasicText("Home", Modifier.padding(horizontal = 20.dp), style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold))
+                        Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SampleChip("Heavy user", sampleFile == "wrapped_full.json") { sampleFile = "wrapped_full.json" }
                             SampleChip("Light user", sampleFile == "wrapped_minimal.json") { sampleFile = "wrapped_minimal.json" }
                         }
-                        banner()
-                        if (isAnswered) SampleChip("Reset the quiz state", false) { isAnswered = false }
+                        if (showsKm) {
+                            HomeCarousel(banner = { banner(CarouselCardHeight) }, onDismissKm = { showsKm = false })
+                        } else {
+                            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                                banner(98.dp)
+                                SampleChip("Show the KM card again", false) { showsKm = true }
+                            }
+                        }
                         BasicText(
                             "This screen stands in for Mobilawy Home. Pick a sample user, then tap the banner here or in More.",
+                            Modifier.padding(horizontal = 20.dp),
                             style = TextStyle(fontSize = 13.sp, color = Color(0xFF5B6475)),
                         )
                     }

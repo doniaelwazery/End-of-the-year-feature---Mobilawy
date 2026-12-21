@@ -16,7 +16,11 @@ Both follow the approved prototype: same 14 stories, copy, layout (375 × 812 ca
 ## How it works
 
 1. The app gets the user's yearly data from the backend as JSON. See the format in [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md).
-2. It decodes it (`WrappedData.decode(...)`) and shows `WrappedBanner` in two places: on Home, and on More (the user profile) under the user card, above "General", with 24 pt/dp around it. Both use the same data and the same answered state, so both shrink after a quiz answer. A tap opens the stories: the blue card grows until it fills the screen.
+2. It decodes it (`WrappedData.decode(...)`) and shows `WrappedBanner` in two places:
+   - **Home:** a carousel with two cards, the Wrap-up card and the KM reading card. Both are 117 pt/dp tall, the next card peeks in, and two dots sit below. If the KM card is dismissed, the banner is alone at 98 pt/dp.
+   - **More** (the user profile): under the user card, above "General", with 24 pt/dp around it.
+
+   The card looks the same before and after the user plays. A tap opens the stories: the blue card grows until it fills the screen.
 3. **Every number and name comes from that data.** If a section is missing or zero, its story is skipped. A new user with no activity still gets the intro, summary and wish.
 
 ```
@@ -93,7 +97,6 @@ Drawings work the same way: edit `shared/art/*.svg`, then run `python3 scripts/g
 - [ ] Build and run both apps on real devices next to the prototype
 - [ ] Backend endpoint returning the [data contract](docs/DATA_CONTRACT.md)
 - [ ] EMprint font added in the app and passed in
-- [ ] Remember per user that a quiz was answered, so the banner stays small
 - [ ] Final copy reviewed (and Arabic translation if needed)
 - [ ] `shareLink` points to a real landing page / deep link
 - [ ] Analytics events mapped (`onEvent`)

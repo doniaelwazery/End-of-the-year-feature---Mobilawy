@@ -115,7 +115,3 @@
 "banner.cta" = "See your year →";
 "banner.new" = "NEW";
 "banner.a11y" = "Open your %1$@ Wrap-up";
-"banner.mini.title" = "Your %1$@ Wrap-up";
-"banner.mini.top" = "Top %1$@%%";
-"banner.mini.cta" = "Watch again →";
-"banner.mini.a11y" = "Watch your %1$@ Wrap-up again";

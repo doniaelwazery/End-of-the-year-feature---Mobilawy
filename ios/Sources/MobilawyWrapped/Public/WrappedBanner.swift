@@ -1,23 +1,20 @@
 import SwiftUI
 
-/// The Home-screen entry card.
+/// The entry card, "Your 2026 Wrap-up is here". It looks the same before and after the user plays.
 ///
-/// - Before the user plays: 98pt tall, "Your 2026 Wrap-up is here".
-/// - After a quiz answer: pass `isAnswered: true` and it shrinks to a 56pt row
-///   with the user's numbers and "Watch again".
-///
-/// Width follows the container (335pt in the design).
+/// 98pt tall on its own. In the Home carousel pass `height: 117`, so it lines up
+/// with the KM reading card. Width follows the container.
 public struct WrappedBanner: View {
     private let data: WrappedData
-    private let isAnswered: Bool
+    private let height: CGFloat
     private let configuration: WrappedConfiguration
     private let action: () -> Void
     @State private var frame: CGRect?
 
-    public init(data: WrappedData, isAnswered: Bool = false, configuration: WrappedConfiguration = WrappedConfiguration(),
+    public init(data: WrappedData, height: CGFloat = 98, configuration: WrappedConfiguration = WrappedConfiguration(),
                 action: @escaping () -> Void) {
         self.data = data
-        self.isAnswered = isAnswered
+        self.height = height
         self.configuration = configuration
         self.action = action
     }
@@ -34,19 +31,13 @@ public struct WrappedBanner: View {
                     .init(color: WColor.blue, location: 0.55),
                     .init(color: WColor.electric, location: 1)
                 ])
-                full(year)
-                    .opacity(isAnswered ? 0 : 1)
-                    .animation(.easeInOut(duration: 0.3), value: isAnswered)
-                mini(year)
-                    .opacity(isAnswered ? 1 : 0)
-                    .animation(.easeInOut(duration: 0.3).delay(isAnswered ? 0.15 : 0), value: isAnswered)
+                content(year)
             }
-            .frame(height: isAnswered ? 56 : 98, alignment: .top)
+            .frame(height: height)
             .frame(maxWidth: .infinity)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .shadow(color: WColor.navy.opacity(0.35), radius: 8, y: 7)
             .background(ring)
-            .animation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.45), value: isAnswered)
         }
         .buttonStyle(PressableButtonStyle())
         .background(
@@ -57,17 +48,19 @@ public struct WrappedBanner: View {
             }
         )
         .environment(\.wrappedFonts, configuration.fonts)
-        .accessibilityLabel(L10n.format(isAnswered ? "banner.mini.a11y" : "banner.a11y", year))
+        .accessibilityLabel(L10n.format("banner.a11y", year))
     }
 
-    private func full(_ year: String) -> some View {
-        ZStack(alignment: .topLeading) {
+    private func content(_ year: String) -> some View {
+        // A taller card spreads its extra space above the marquee, the text and the sticker.
+        let extra = max(0, height - 98)
+        return ZStack(alignment: .topLeading) {
             Marquee(duration: 18) {
                 OutlinedText(text: L10n.format("banner.marquee", year) + "\u{00A0}", size: 34, tracking: -1.02,
                              stroke: .white.opacity(0.4), lineWidth: 1.2)
             }
             .frame(height: 38)
-            .padding(.top, 2)
+            .padding(.top, 2 + extra * 0.32)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(L10n.format("banner.title", year))
@@ -79,10 +72,10 @@ public struct WrappedBanner: View {
             }
             .padding(.leading, 14)
             .padding(.trailing, 70)
-            .padding(.top, 44)
+            .padding(.top, 44 + extra * 0.74)
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .frame(height: 98, alignment: .top)
+        .frame(height: height, alignment: .top)
         .overlay(alignment: .topTrailing) {
             Text(L10n.string("banner.new"))
                 .wFont(10)
@@ -99,60 +92,20 @@ public struct WrappedBanner: View {
                 .shadow(color: .black.opacity(0.3), radius: 3, y: 4)
                 .posed { Pose.float($0.phase(0, 3) ?? 0, rotation: 12) }
                 .padding(.trailing, 14)
-                .padding(.bottom, 10)
+                .padding(.bottom, 10 + extra * 0.32)
         }
-    }
-
-    private func mini(_ year: String) -> some View {
-        HStack(spacing: 12) {
-            Sticker(kind: .mark).frame(width: 32, height: 32)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(L10n.format("banner.mini.title", year))
-                    .wFont(14, lineHeight: 18)
-                    .foregroundColor(.white)
-                Text(miniSubtitle)
-                    .wFont(12, .regular, lineHeight: 16)
-                    .foregroundColor(.white.opacity(0.75))
-            }
-            .lineLimit(1)
-            Spacer(minLength: 0)
-            Text(L10n.string("banner.mini.cta"))
-                .wFont(12)
-                .foregroundColor(WColor.yellow)
-                .fixedSize()
-        }
-        .padding(.horizontal, 14)
-        .frame(height: 56)
-    }
-
-    /// "180 Super 95 fills · Top 5%", with only the parts the user has.
-    private var miniSubtitle: String {
-        let format = WrappedFormatter(currency: data.currency)
-        var parts: [String] = []
-        if let fuel = data.fuel, fuel.fills > 0 {
-            let grade = fuel.grade ?? ""
-            let unit = grade.isEmpty ? L10n.string("fuel.fillsNoGrade") : L10n.format("fuel.fills", grade)
-            parts.append("\(format.number(fuel.fills)) \(unit)")
-        }
-        if let rank = data.rank, StoryBuilder.showsRank(data, configuration: configuration) {
-            parts.append(L10n.format("banner.mini.top", format.number(rank.topPercent)))
-        }
-        return parts.joined(separator: " · ")
     }
 
     /// Pulsing yellow ring that invites the first tap.
-    @ViewBuilder
     private var ring: some View {
-        if !isAnswered {
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(WColor.yellow, lineWidth: 2)
-                .padding(-4)
-                .posed { time in
-                    guard let phase = time.phase(1, 2.4) else { return Pose(opacity: 0) }
-                    let v = keyframes(phase, Ease.standard, [(0, 0), (0.7, 1), (1, 1)])
-                    return Pose(scale: 0.98 + 0.06 * v, opacity: 0.9 * (1 - v))
-                }
-        }
+        RoundedRectangle(cornerRadius: 16)
+            .stroke(WColor.yellow, lineWidth: 2)
+            .padding(-4)
+            .posed { time in
+                guard let phase = time.phase(1, 2.4) else { return Pose(opacity: 0) }
+                let v = keyframes(phase, Ease.standard, [(0, 0), (0.7, 1), (1, 1)])
+                return Pose(scale: 0.98 + 0.06 * v, opacity: 0.9 * (1 - v))
+            }
     }
 }
 

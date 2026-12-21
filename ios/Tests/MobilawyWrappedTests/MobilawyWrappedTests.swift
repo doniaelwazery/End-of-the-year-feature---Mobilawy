@@ -115,7 +115,6 @@ final class CopyTests: XCTestCase {
 
     func testPercentSignsSurviveFormatting() {
         XCTAssertEqual(L10n.format("rank.value", "5"), "5%")
-        XCTAssertEqual(L10n.format("banner.mini.top", "5"), "Top 5%")
     }
 
     func testMonthlyAverage() {

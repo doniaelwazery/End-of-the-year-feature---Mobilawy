@@ -117,8 +117,4 @@
     <string name="wrapped_banner_cta">See your year →</string>
     <string name="wrapped_banner_new">NEW</string>
     <string name="wrapped_banner_a11y">Open your %1$s Wrap-up</string>
-    <string name="wrapped_banner_mini_title">Your %1$s Wrap-up</string>
-    <string name="wrapped_banner_mini_top">Top %1$s%%</string>
-    <string name="wrapped_banner_mini_cta">Watch again →</string>
-    <string name="wrapped_banner_mini_a11y">Watch your %1$s Wrap-up again</string>
 </resources>

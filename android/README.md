@@ -24,9 +24,9 @@ val data = WrappedData.decode(json) // the JSON from the backend (see docs/DATA_
 // Root of the activity
 Box {
     AppScaffold {
-        // On Home, and on More under the user card (see sample/MoreScreen.kt).
-        // 98dp card; 56dp row once a quiz was answered.
-        WrappedBanner(data = data, onClick = { showWrapUp = true }, isAnswered = isAnswered, config = config)
+        // On Home, in a carousel with the KM card (see sample/HomeCarousel.kt).
+        // On More, or alone on Home, leave out `height`: the default is 98.dp (see sample/MoreScreen.kt).
+        WrappedBanner(data = data, onClick = { showWrapUp = true }, height = 117.dp, config = config)
     }
     // Last, so it can cover the whole screen.
     WrappedCover(isPresented = showWrapUp, data = data, onClose = { showWrapUp = false }, config = config)

@@ -14,14 +14,14 @@ import MobilawyWrapped
 struct RootView: View {
     @State private var wrapUp: WrappedData?
     @State private var isPresented = false
-    @AppStorage("wrapUp2026Answered") private var isAnswered = false
 
     var body: some View {
         TabView {
             ScrollView {
                 if let wrapUp {
-                    // 98pt card; 56pt row once a quiz was answered.
-                    WrappedBanner(data: wrapUp, isAnswered: isAnswered, configuration: config) { isPresented = true }
+                    // In a carousel with the KM card (see Example/WrappedExample/HomeCarousel.swift).
+                    // Alone, leave out `height`: the default is 98.
+                    WrappedBanner(data: wrapUp, height: 117, configuration: config) { isPresented = true }
                 }
                 // …the rest of Home
             }

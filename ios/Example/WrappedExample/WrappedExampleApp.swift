@@ -15,23 +15,22 @@ struct WrappedExampleApp: App {
 struct RootView: View {
     @State private var sampleFile = "wrapped_full"
     @State private var isPresented = false
-    /// The real app should store this per user (e.g. UserDefaults), so the banner stays small.
-    @State private var isAnswered = false
+    /// The real app already knows if the KM card should show.
+    @State private var showsKM = true
 
     var body: some View {
         TabView {
             home.tabItem { Label("Home", systemImage: "house.fill") }
-            MoreView { banner }.tabItem { Label("More", systemImage: "line.3.horizontal") }
+            MoreView { banner(height: 98) }.tabItem { Label("More", systemImage: "line.3.horizontal") }
         }
         // On the root view, so it can cover the tab bar.
         .wrappedCover(isPresented: $isPresented, data: data, configuration: configuration)
     }
 
-    /// Both tabs share the data and the answered state, so the banner shrinks in both.
     @ViewBuilder
-    private var banner: some View {
+    private func banner(height: CGFloat) -> some View {
         if let data {
-            WrappedBanner(data: data, isAnswered: isAnswered, configuration: configuration) { isPresented = true }
+            WrappedBanner(data: data, height: height, configuration: configuration) { isPresented = true }
         } else {
             Text("Could not read \(sampleFile).json").foregroundColor(.red).font(.footnote)
         }
@@ -46,18 +45,24 @@ struct RootView: View {
                         Text("Light user").tag("wrapped_minimal")
                     }
                     .pickerStyle(.segmented)
+                    .padding(.horizontal, 20)
 
-                    banner
+                    if showsKM {
+                        HomeCarousel { banner(height: HomeCarousel<EmptyView>.cardHeight) } onDismissKM: { showsKM = false }
+                    } else {
+                        banner(height: 98).padding(.horizontal, 20)
+                    }
 
-                    if isAnswered {
-                        Button("Reset the quiz state") { isAnswered = false }.font(.footnote)
+                    if !showsKM {
+                        Button("Show the KM card again") { showsKM = true }.font(.footnote).padding(.horizontal, 20)
                     }
 
                     Text("This screen stands in for Mobilawy Home. In the real app, fetch the user's Wrap-up from the API, decode it with `WrappedData.decode(from:)` and pass it to `WrappedBanner` and `.wrappedCover`.")
                         .font(.footnote)
                         .foregroundColor(.secondary)
+                        .padding(.horizontal, 20)
                 }
-                .padding(20)
+                .padding(.vertical, 20)
             }
             .background(Color(white: 0.945))
             .navigationTitle("Home")
@@ -74,7 +79,6 @@ struct RootView: View {
         WrappedConfiguration(onEvent: { event in
             // Forward to your analytics SDK here.
             print("[Wrap-up]", event)
-            if case .quizAnswered = event { isAnswered = true }
         })
     }
 }
