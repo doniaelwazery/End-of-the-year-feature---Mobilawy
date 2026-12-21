@@ -41,6 +41,15 @@ import androidx.compose.ui.unit.sp
 internal val CarouselCardHeight = 117.dp
 private val Blue = Color(0xFF0C479D)
 
+/** The KM card's gradient, exactly as in Figma: brand blue fading over white. */
+private val KmGradient = Brush.horizontalGradient(
+    0.0313f to Blue,
+    0.334f to Blue.copy(alpha = 0.75f),
+    0.5855f to Blue.copy(alpha = 0.495f),
+    0.8557f to Blue.copy(alpha = 0.271f),
+    1f to Blue.copy(alpha = 0.1f),
+)
+
 /**
  * Stands in for the cards at the top of Mobilawy Home: the Wrap-up card and the
  * KM reading card, side by side. The next card peeks in so people know to swipe.
@@ -88,7 +97,8 @@ private fun KmCard(modifier: Modifier, onDismiss: () -> Unit) {
     Box(
         modifier
             .height(CarouselCardHeight)
-            .background(Brush.horizontalGradient(listOf(Blue, Color(0xFFE6EDF7))), RoundedCornerShape(12.dp)),
+            .background(Color.White, RoundedCornerShape(12.dp))
+            .background(KmGradient, RoundedCornerShape(12.dp)),
     ) {
         Column(
             Modifier.align(Alignment.CenterStart).padding(start = 18.dp),

@@ -62,7 +62,8 @@ struct HomeCarousel<Banner: View>: View {
         .frame(height: Self.cardHeight)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(LinearGradient(colors: [CarouselColor.blue, CarouselColor.pale], startPoint: .leading, endPoint: .trailing))
+                .fill(CarouselColor.kmGradient)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
         )
         .overlay(alignment: .topTrailing) {
             Button(action: onDismissKM) {
@@ -75,7 +76,14 @@ struct HomeCarousel<Banner: View>: View {
 
 private enum CarouselColor {
     static let blue = Color(red: 12 / 255, green: 71 / 255, blue: 157 / 255)
-    static let pale = Color(red: 230 / 255, green: 237 / 255, blue: 247 / 255)
+    /// The KM card's gradient, exactly as in Figma: brand blue fading over white.
+    static let kmGradient = LinearGradient(stops: [
+        .init(color: blue, location: 0.0313),
+        .init(color: blue.opacity(0.75), location: 0.334),
+        .init(color: blue.opacity(0.495), location: 0.5855),
+        .init(color: blue.opacity(0.271), location: 0.8557),
+        .init(color: blue.opacity(0.1), location: 1)
+    ], startPoint: .leading, endPoint: .trailing)
     static let dot = Color(red: 185 / 255, green: 203 / 255, blue: 230 / 255)
 }
 
