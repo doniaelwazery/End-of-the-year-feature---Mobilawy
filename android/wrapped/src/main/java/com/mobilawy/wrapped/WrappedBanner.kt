@@ -83,6 +83,8 @@ fun WrappedBanner(
     val year = format.year(data.year)
     val label = format.string(if (isAnswered) R.string.wrapped_banner_mini_a11y else R.string.wrapped_banner_a11y, year)
     val clock = rememberRunningClock(rememberReduceMotion())
+    // Kept per banner and shared on tap: the app can show one on Home and one on More.
+    val frame = remember { arrayOfNulls<Rect>(1) }
     val height by animateDpAsState(if (isAnswered) 56.dp else 98.dp, tween(450, easing = WEasing.Out), label = "height")
     val fullAlpha by animateFloatAsState(if (isAnswered) 0f else 1f, tween(300), label = "full")
     val miniAlpha by animateFloatAsState(if (isAnswered) 1f else 0f, tween(300, delayMillis = if (isAnswered) 150 else 0), label = "mini")
@@ -92,7 +94,7 @@ fun WrappedBanner(
             modifier
                 .fillMaxWidth()
                 .height(height)
-                .onGloballyPositioned { WrappedBannerFrame.last = it.boundsInWindow() }
+                .onGloballyPositioned { frame[0] = it.boundsInWindow() }
                 .drawBehind {
                     // Pulsing yellow ring that invites the first tap.
                     val phase = clock.now.phase(1f, 2.4f)
@@ -106,7 +108,10 @@ fun WrappedBanner(
                         CornerRadius(16.dp.toPx()), style = Stroke(2.dp.toPx()),
                     )
                 }
-                .tappable(label = label, onClick = onClick)
+                .tappable(label = label, onClick = {
+                    WrappedBannerFrame.last = frame[0]
+                    onClick()
+                })
                 .clearAndSetSemantics { contentDescription = label }
                 .softShadow(WColor.Navy.copy(alpha = 0.35f), blur = 16f, y = 7f, corner = 12f, fill = WColor.Blue)
                 .clip(RoundedCornerShape(12.dp))

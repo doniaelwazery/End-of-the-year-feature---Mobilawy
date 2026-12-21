@@ -25,6 +25,8 @@ struct RootView: View {
                 }
                 // …the rest of Home
             }
+            // More (user profile): the same WrappedBanner under the user card, above "General".
+            // See Example/WrappedExample/MoreView.swift.
         }
         // On the root view, so it can cover the tab bar.
         .wrappedCover(isPresented: $isPresented, data: wrapUp, configuration: config)

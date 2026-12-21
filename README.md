@@ -16,13 +16,13 @@ Both follow the approved prototype: same 14 stories, copy, layout (375 × 812 ca
 ## How it works
 
 1. The app gets the user's yearly data from the backend as JSON. See the format in [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md).
-2. It decodes it (`WrappedData.decode(...)`) and shows `WrappedBanner` on Home. A tap opens the stories: the blue card grows until it fills the screen.
+2. It decodes it (`WrappedData.decode(...)`) and shows `WrappedBanner` in two places: on Home, and on More (the user profile) under the user card, above "General", with 24 pt/dp around it. Both use the same data and the same answered state, so both shrink after a quiz answer. A tap opens the stories: the blue card grows until it fills the screen.
 3. **Every number and name comes from that data.** If a section is missing or zero, its story is skipped. A new user with no activity still gets the intro, summary and wish.
 
 ```
 ┌──────── Mobilawy app ────────┐       ┌───── this repo ─────┐
 │ GET /wrapped/2026 → JSON      │  ──►  │ WrappedData         │
-│ Home: banner (tap)            │  ──►  │ stories + summary   │ ──► share image (1080×1920)
+│ Home + More: banner (tap)     │  ──►  │ stories + summary   │ ──► share image (1080×1920)
 │ Analytics: onEvent            │  ◄──  │ WrappedEvent        │
 └──────────────────────────────┘       └─────────────────────┘
 ```
@@ -97,4 +97,4 @@ Drawings work the same way: edit `shared/art/*.svg`, then run `python3 scripts/g
 - [ ] Final copy reviewed (and Arabic translation if needed)
 - [ ] `shareLink` points to a real landing page / deep link
 - [ ] Analytics events mapped (`onEvent`)
-- [ ] Banner on Home shown only during the campaign window (controlled by the app or a remote flag)
+- [ ] Banner on Home and More shown only during the campaign window (controlled by the app or a remote flag)

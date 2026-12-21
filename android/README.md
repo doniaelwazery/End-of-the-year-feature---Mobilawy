@@ -24,7 +24,8 @@ val data = WrappedData.decode(json) // the JSON from the backend (see docs/DATA_
 // Root of the activity
 Box {
     AppScaffold {
-        // On Home: 98dp card; 56dp row once a quiz was answered.
+        // On Home, and on More under the user card (see sample/MoreScreen.kt).
+        // 98dp card; 56dp row once a quiz was answered.
         WrappedBanner(data = data, onClick = { showWrapUp = true }, isAnswered = isAnswered, config = config)
     }
     // Last, so it can cover the whole screen.
@@ -66,7 +67,7 @@ The library's manifest adds its own `FileProvider` (authority `${applicationId}.
 
 ## Sample app
 
-Open `android/` in Android Studio and run **sample**. It has a fake Home with the banner and a switch between the heavy and light sample users.
+Open `android/` in Android Studio and run **sample**. It has a fake Home and a fake More tab, both with the banner, and a switch between the heavy and light sample users.
 
 ## Code map
 
