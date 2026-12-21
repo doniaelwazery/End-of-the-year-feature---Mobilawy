@@ -43,14 +43,14 @@ struct QuizStory: View {
                 .frame(width: 300, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .rise(0.15)
-                .at(37, 198)
+                .at(37, 196)
 
             VStack(spacing: 17) {
                 ForEach(Array(options.enumerated()), id: \.element.id) { index, option in
                     optionButton(option, delay: 0.3 + 0.12 * Double(index))
                 }
             }
-            .at(37, 427)
+            .at(37, 314)
         }
     }
 

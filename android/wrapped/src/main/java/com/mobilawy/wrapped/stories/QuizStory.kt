@@ -93,8 +93,8 @@ internal fun QuizStory(ctx: StoryContext, kind: WrappedStoryKind) {
             },
         )
 
-        WText(question, 30f, color = Color.White, tracking = -0.02f, lineHeight = 38f, modifier = Modifier.at(37, 198).width(300.dp).rise(0.15f))
-        Column(Modifier.at(37, 427), verticalArrangement = Arrangement.spacedBy(17.dp)) {
+        WText(question, 30f, color = Color.White, tracking = -0.02f, lineHeight = 38f, modifier = Modifier.at(37, 196).width(300.dp).rise(0.15f))
+        Column(Modifier.at(37, 314), verticalArrangement = Arrangement.spacedBy(17.dp)) {
             options.forEachIndexed { index, option ->
                 val number = f.number(option.value)
                 OptionButton(

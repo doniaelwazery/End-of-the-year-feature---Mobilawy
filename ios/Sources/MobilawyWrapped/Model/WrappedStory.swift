@@ -56,7 +56,7 @@ enum StoryBuilder {
         if let roadside = data.roadside, roadside.requests > 0 {
             kinds.append(.roadside)
         }
-        if let loyalty = data.loyalty, loyalty.pointsEarned > 0 || loyalty.cashback > 0 {
+        if let loyalty = data.loyalty, loyalty.pointsEarned > 0, loyalty.cashback > 0 {
             kinds.append(.loyalty)
         }
         if showsRank(data, configuration: configuration) {

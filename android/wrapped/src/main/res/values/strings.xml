@@ -74,13 +74,9 @@
     <string name="wrapped_roadside_completed">%1$s of %2$s completed</string>
 
     <!-- 10 · Loyalty -->
-    <string name="wrapped_loyalty_eyebrow">Loyalty program</string>
-    <string name="wrapped_loyalty_title">Your loyalty paid you back</string>
-    <string name="wrapped_loyalty_points">Points</string>
-    <string name="wrapped_loyalty_points_caption">earned, %1$s redeemed</string>
-    <string name="wrapped_loyalty_points_captionNoRedeem">earned this year</string>
-    <string name="wrapped_loyalty_money">Money</string>
-    <string name="wrapped_loyalty_money_caption">back in your wallet</string>
+    <string name="wrapped_loyalty_earned">You earned</string>
+    <string name="wrapped_loyalty_points">points this year</string>
+    <string name="wrapped_loyalty_money_caption">That’s money back in your wallet</string>
 
     <!-- 11 and 12 · Rank -->
     <string name="wrapped_suspense_title">Out of every Mobilawy driver in Egypt, you ranked…</string>

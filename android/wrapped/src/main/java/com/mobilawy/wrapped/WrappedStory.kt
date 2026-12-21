@@ -52,7 +52,7 @@ internal object StoryBuilder {
         }
         if ((data.odometer?.km ?: 0) > 0) add(WrappedStoryKind.Kilometres)
         if ((data.roadside?.requests ?: 0) > 0) add(WrappedStoryKind.Roadside)
-        data.loyalty?.let { if (it.pointsEarned > 0 || it.cashback > 0) add(WrappedStoryKind.Loyalty) }
+        data.loyalty?.let { if (it.pointsEarned > 0 && it.cashback > 0) add(WrappedStoryKind.Loyalty) }
         if (showsRank(data, config)) {
             add(WrappedStoryKind.Suspense)
             add(WrappedStoryKind.Rank)

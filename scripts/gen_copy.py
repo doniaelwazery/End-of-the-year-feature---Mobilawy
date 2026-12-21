@@ -84,13 +84,9 @@ COPY = [
         "roadside.completed": "{1} of {2} completed",
     }),
     ("10 · Loyalty", {
-        "loyalty.eyebrow": "Loyalty program",
-        "loyalty.title": "Your loyalty paid you back",
-        "loyalty.points": "Points",
-        "loyalty.points.caption": "earned, {1} redeemed",
-        "loyalty.points.captionNoRedeem": "earned this year",
-        "loyalty.money": "Money",
-        "loyalty.money.caption": "back in your wallet",
+        "loyalty.earned": "You earned",
+        "loyalty.points": "points this year",
+        "loyalty.money.caption": "That’s money back in your wallet",
     }),
     ("11 and 12 · Rank", {
         "suspense.title": "Out of every Mobilawy driver in Egypt, you ranked…",

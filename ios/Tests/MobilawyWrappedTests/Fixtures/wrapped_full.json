@@ -36,9 +36,8 @@
     ]
   },
   "loyalty": {
-    "pointsEarned": 12450,
-    "pointsRedeemed": 9200,
-    "cashback": 1800
+    "pointsEarned": 1520,
+    "cashback": 250
   },
   "rank": { "topPercent": 5 },
   "shareLink": "https://mobilawy.com/wrapped"

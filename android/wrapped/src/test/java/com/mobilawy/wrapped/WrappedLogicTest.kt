@@ -80,7 +80,7 @@ class StoryBuilderTest {
             oil = WrappedData.Oil(0),
             odometer = WrappedData.Odometer(0),
             roadside = WrappedData.Roadside(0),
-            loyalty = WrappedData.Loyalty(pointsEarned = 0, cashback = 0),
+            loyalty = WrappedData.Loyalty(pointsEarned = 1520, cashback = 0),
         )
         val kinds = StoryBuilder.stories(data, config)
         for (kind in listOf(WrappedStoryKind.OilQuiz, WrappedStoryKind.Oil, WrappedStoryKind.Kilometres, WrappedStoryKind.Roadside, WrappedStoryKind.Loyalty)) {

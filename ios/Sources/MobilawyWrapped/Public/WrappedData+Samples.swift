@@ -16,7 +16,7 @@ public extension WrappedData {
             ServiceCount(name: "Battery boost", count: 1),
             ServiceCount(name: "Towing", count: 1)
         ]),
-        loyalty: Loyalty(pointsEarned: 12450, pointsRedeemed: 9200, cashback: 1800),
+        loyalty: Loyalty(pointsEarned: 1520, cashback: 250),
         rank: Rank(topPercent: 5),
         shareLink: URL(string: "https://mobilawy.com/wrapped")
     )

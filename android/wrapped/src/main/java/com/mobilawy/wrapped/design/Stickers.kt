@@ -3,24 +3,17 @@ package com.mobilawy.wrapped.design
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.cos
 import kotlin.math.min
@@ -140,14 +133,5 @@ internal object StickerArt {
             if (i == 0) moveTo(x, y) else lineTo(x, y)
         }
         close()
-    }
-}
-
-/** Rounded top (22) and tighter bottom (10) corners, for the loyalty columns. */
-internal class ColumnShape(private val top: Float = 22f, private val bottom: Float = 10f) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val t = CornerRadius(top * density.density)
-        val b = CornerRadius(bottom * density.density)
-        return Outline.Rounded(RoundRect(Rect(Offset.Zero, size), topLeft = t, topRight = t, bottomRight = b, bottomLeft = b))
     }
 }

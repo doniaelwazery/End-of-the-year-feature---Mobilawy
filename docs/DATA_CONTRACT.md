@@ -9,7 +9,7 @@ Full examples: [`shared/samples/wrapped_full.json`](../shared/samples/wrapped_fu
 - **Optional means optional.** If you leave out a section (or send `null`), its story is skipped. A `0` also hides the story and its box on the summary.
 - Send numbers as plain integers (no formatting, no currency signs). The apps format them for the user's locale.
 - Names (`firstName`, car, fuel grade, service names) are shown as sent. Send them already translated for the user's language.
-- Money is in whole units of `currency` (e.g. `1800` = EGP 1,800). It only shows in the Loyalty story, never on the shared image.
+- Money is in whole units of `currency` (e.g. `250` = EGP 250). It only shows in the Loyalty story, never on the shared image.
 
 ## Fields
 
@@ -37,9 +37,8 @@ Full examples: [`shared/samples/wrapped_full.json`](../shared/samples/wrapped_fu
 | `roadside.requests` | int | yes, if `roadside` is sent | |
 | `roadside.completed` | int | no | Chip: "2 of 2 completed". |
 | `roadside.top` | `{name, count}[]` | no | Most requested first. The first is on the card, the second on a chip. |
-| `loyalty.pointsEarned` | int | yes, if `loyalty` is sent | |
-| `loyalty.pointsRedeemed` | int | no | |
-| `loyalty.cashback` | int | yes, if `loyalty` is sent | Money back to the wallet. |
+| `loyalty.pointsEarned` | int | yes, if `loyalty` is sent | Points earned in the year. |
+| `loyalty.cashback` | int | yes, if `loyalty` is sent | The money value of **those same points** (e.g. 1,520 points = EGP 250). The story shows one turning into the other, so the two must match. If either is 0, the story is skipped. |
 | `rank.topPercent` | int 1–100 | no | "Top 5%". Only shown when ≤ 25 by default. The copy says it is based on fill-ups, points and oil changes: rank by those. |
 | `wishes` | `{en, ar}[]` | no | New year wishes; one is picked at random. Without it the four built-in ones are used. `ar` is optional. |
 | `shareLink` | URL string | no | Added to the share text. |

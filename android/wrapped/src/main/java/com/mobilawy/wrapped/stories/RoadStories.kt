@@ -1,20 +1,11 @@
 package com.mobilawy.wrapped.stories
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -25,15 +16,12 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mobilawy.wrapped.R
 import com.mobilawy.wrapped.StoryContext
 import com.mobilawy.wrapped.design.ArtData
 import com.mobilawy.wrapped.design.ArtView
-import com.mobilawy.wrapped.design.ColumnShape
 import com.mobilawy.wrapped.design.LocalStoryClock
 import com.mobilawy.wrapped.design.Pose
 import com.mobilawy.wrapped.design.StoryCanvas
@@ -164,62 +152,5 @@ internal fun RoadsideStory(ctx: StoryContext) {
             Chip(f.string(R.string.wrapped_roadside_completed, f.number(roadside.completed), f.number(roadside.requests)), Color(0xFFC8000A), Color.White,
                 Modifier.at(if (top.size > 1) 160 else 38, 623).pop(1.55f, 3f, 0.6f))
         }
-    }
-}
-
-/** 10 · Loyalty: points and money as two columns growing up. */
-@Composable
-internal fun LoyaltyStory(ctx: StoryContext) {
-    val f = ctx.format
-    val loyalty = ctx.data.loyalty ?: return
-    val redeemed = loyalty.pointsRedeemed ?: 0
-
-    StoryCanvas(background = {
-        Box(
-            Modifier.matchParentSize().background(WColor.Navy).drawBehind {
-                drawRect(Brush.radialGradient(
-                    listOf(WColor.Electric.copy(alpha = 0.53f), WColor.Electric.copy(alpha = 0f)),
-                    center = Offset(size.width / 2f, 0f), radius = size.width * 0.853f,
-                ))
-            },
-        )
-    }) {
-        StoryTitle(f.string(R.string.wrapped_loyalty_eyebrow), f.string(R.string.wrapped_loyalty_title))
-
-        Row(Modifier.place(20f, 222f, 335f, 470f), horizontalArrangement = Arrangement.spacedBy(13.dp), verticalAlignment = Alignment.Bottom) {
-            if (loyalty.pointsEarned > 0) {
-                LoyaltyColumn(
-                    430f, 0.3f, WColor.Electric, f.string(R.string.wrapped_loyalty_points),
-                    if (redeemed > 0) f.string(R.string.wrapped_loyalty_points_caption, f.number(redeemed)) else f.string(R.string.wrapped_loyalty_points_captionNoRedeem),
-                    loyalty.pointsEarned, 1.8f, f::number,
-                )
-            }
-            if (loyalty.cashback > 0) {
-                LoyaltyColumn(360f, 0.7f, WColor.Green, f.string(R.string.wrapped_loyalty_money), f.string(R.string.wrapped_loyalty_money_caption),
-                    loyalty.cashback, 1.7f, f::money)
-            }
-        }
-    }
-}
-
-@Composable
-private fun LoyaltyColumn(height: Float, delay: Float, background: Color, label: String, caption: String, value: Int, duration: Float, format: (Int) -> String) {
-    val counted by rememberCountUp(value, duration)
-    Column(
-        Modifier
-            .width(161.dp)
-            .height(height.dp)
-            .posed(TransformOrigin(0.5f, 1f)) { time ->
-                Pose(scaleY = keyframes(time.progress(delay, 1f), WEasing.Spring, 0f to 0f, 0.7f to 1.04f, 1f to 1f))
-            }
-            .clip(ColumnShape())
-            .background(background)
-            .semantics(mergeDescendants = true) { }
-            .padding(horizontal = 12.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        WText(label.uppercase(), 12f, color = Color.White, tracking = 0.12f)
-        WText(format(counted), fittedSize(format(value), 28f, 137f, -0.03f), color = Color.White, tracking = -0.03f, lineHeight = 30f, softWrap = false)
-        WText(caption, 12f, color = Color.White, weight = FontWeight.Normal, lineHeight = 16f)
     }
 }

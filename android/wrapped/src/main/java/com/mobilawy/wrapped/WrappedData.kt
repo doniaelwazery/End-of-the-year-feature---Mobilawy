@@ -106,8 +106,7 @@ data class WrappedData(
     @Serializable
     data class Loyalty(
         val pointsEarned: Int,
-        val pointsRedeemed: Int? = null,
-        /** Money returned to the wallet, in [currency]. Never on the shared image. */
+        /** The money value of those same points, in [currency]. Never on the shared image. */
         val cashback: Int,
     )
 
@@ -142,7 +141,7 @@ data class WrappedData(
             roadside = Roadside(requests = 2, completed = 2, top = listOf(
                 ServiceCount("Battery boost", 1), ServiceCount("Towing", 1),
             )),
-            loyalty = Loyalty(pointsEarned = 12450, pointsRedeemed = 9200, cashback = 1800),
+            loyalty = Loyalty(pointsEarned = 1520, cashback = 250),
             rank = Rank(topPercent = 5),
             shareLink = "https://mobilawy.com/wrapped",
         )

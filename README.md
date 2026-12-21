@@ -40,7 +40,7 @@ Both follow the approved prototype: same 14 stories, copy, layout (375 × 812 ca
 | 7 | Oil | `oil.changes > 0` | 6.8 s | ✓ |
 | 8 | Odometer reading | `odometer.km > 0` | 7.5 s | ✓ |
 | 9 | Roadside assistance | `roadside.requests > 0` | 7.5 s | ✓ |
-| 10 | Loyalty | points or cashback > 0 | 7.5 s | ✓ |
+| 10 | Loyalty | points and their money value > 0 | 7.5 s | ✓ |
 | 11 | Suspense | same as 12 | 4.2 s | |
 | 12 | Top X% | `rank.topPercent` from 1 to `rankRevealThreshold` (default 25) | 7 s | ✓ |
 | 13 | Summary | always | waits | button |

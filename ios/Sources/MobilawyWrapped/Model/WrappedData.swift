@@ -177,13 +177,11 @@ public extension WrappedData {
 
     struct Loyalty: Codable, Equatable, Sendable {
         public var pointsEarned: Int
-        public var pointsRedeemed: Int?
-        /// Money returned to the wallet, in `currency`. Never on the shared image.
+        /// The money value of those same points, in `currency`. Never on the shared image.
         public var cashback: Int
 
-        public init(pointsEarned: Int, pointsRedeemed: Int? = nil, cashback: Int) {
+        public init(pointsEarned: Int, cashback: Int) {
             self.pointsEarned = pointsEarned
-            self.pointsRedeemed = pointsRedeemed
             self.cashback = cashback
         }
     }

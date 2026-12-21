@@ -56,7 +56,7 @@ final class StoryBuilderTests: XCTestCase {
         data.oil = .init(changes: 0)
         data.odometer = .init(km: 0)
         data.roadside = .init(requests: 0)
-        data.loyalty = .init(pointsEarned: 0, cashback: 0)
+        data.loyalty = .init(pointsEarned: 1520, cashback: 0)
         let kinds = StoryBuilder.stories(for: data, configuration: config)
         for kind in [WrappedStoryKind.oilQuiz, .oil, .kilometres, .roadside, .loyalty] {
             XCTAssertFalse(kinds.contains(kind), kind.rawValue)
