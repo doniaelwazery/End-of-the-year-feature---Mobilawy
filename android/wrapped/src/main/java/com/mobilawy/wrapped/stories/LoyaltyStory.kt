@@ -47,10 +47,6 @@ import com.mobilawy.wrapped.design.rememberCountUp
 import com.mobilawy.wrapped.design.rise
 import com.mobilawy.wrapped.design.softShadow
 
-private val NotePaper = Color(0xFFEAFBE9)
-private val NoteInk = Color(0xFF00622D)
-private val NoteDark = Color(0xFF00491F)
-
 private val Fall = CubicBezierEasing(0.5f, 0f, 0.85f, 0.6f)
 private val Pull = CubicBezierEasing(0.3f, 0f, 0.3f, 1f)
 private val LastPull = CubicBezierEasing(0.34f, 1.4f, 0.64f, 1f)
@@ -71,10 +67,10 @@ internal fun LoyaltyStory(ctx: StoryContext) {
     val loyalty = ctx.data.loyalty ?: return
 
     StoryCanvas(WColor.Violet) {
-        // Blue for points, green for money. Larger than the canvas, so they fill any
+        // Blue for points, red for money. Larger than the canvas, so they fill any
         // screen and still meet exactly at the slot.
         Box(Modifier.place(-600f, -594f, 1575f, 990f).background(cssLinear(180f, 0.6f to WColor.Electric, 1f to WColor.Violet)))
-        Box(Modifier.place(-600f, 396f, 1575f, 990f).background(cssLinear(180f, 0f to WColor.Green, 0.42f to Color(0xFF007A3A))))
+        Box(Modifier.place(-600f, 396f, 1575f, 990f).background(cssLinear(180f, 0f to WColor.Red, 0.42f to WColor.DarkRed)))
 
         FallingBadges()
 
@@ -171,9 +167,9 @@ private fun Banknote(ctx: StoryContext, value: Int, modifier: Modifier) {
 
     Box(
         modifier
-            .softShadow(Color(0x73001E0E), blur = 18f, y = 12f, corner = 12f, fill = NotePaper)
+            .softShadow(Color(0x733C0004), blur = 18f, y = 12f, corner = 12f, fill = Color.White)
             .clip(RoundedCornerShape(12.dp))
-            .background(NotePaper)
+            .background(Color.White)
             .clearAndSetSemantics { contentDescription = amount },
     ) {
         // The guilloche: 12 thin ellipses turned around the centre.
@@ -182,20 +178,20 @@ private fun Banknote(ctx: StoryContext, value: Int, modifier: Modifier) {
             val corner = Offset(center.x - oval.width / 2f, center.y - oval.height / 2f)
             for (step in 0 until 12) {
                 rotate(step * 15f) {
-                    drawOval(WColor.Green.copy(alpha = 0.2f), topLeft = corner, size = oval, style = Stroke(2.dp.toPx()))
+                    drawOval(WColor.Electric.copy(alpha = 0.2f), topLeft = corner, size = oval, style = Stroke(2.dp.toPx()))
                 }
             }
         }
-        Box(Modifier.fillMaxSize().padding(9.dp).border(2.dp, WColor.Green, RoundedCornerShape(6.dp)))
-        WText(total, 15f, color = NoteInk, modifier = Modifier.align(Alignment.TopStart).padding(start = 20.dp, top = 18.dp))
-        WText(total, 15f, color = NoteInk, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 18.dp))
+        Box(Modifier.fillMaxSize().padding(9.dp).border(2.dp, WColor.Electric, RoundedCornerShape(6.dp)))
+        WText(total, 15f, color = WColor.Blue, modifier = Modifier.align(Alignment.TopStart).padding(start = 20.dp, top = 18.dp))
+        WText(total, 15f, color = WColor.Blue, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 18.dp))
         Row(
             Modifier.align(Alignment.Center),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            WText(ctx.data.currency, 26f, color = NoteInk, softWrap = false)
-            WText(f.number(shown), fittedSize(total, 92f, 180f, -0.05f), color = NoteDark, tracking = -0.05f, lineHeight = 80f, softWrap = false)
+            WText(ctx.data.currency, 26f, color = WColor.Blue, softWrap = false)
+            WText(f.number(shown), fittedSize(total, 92f, 180f, -0.05f), color = WColor.Blue, tracking = -0.05f, lineHeight = 80f, softWrap = false)
         }
     }
 }

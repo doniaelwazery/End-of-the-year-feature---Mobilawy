@@ -40,7 +40,7 @@ struct LoyaltyStory: View {
         }
     }
 
-    /// Blue for points, green for money. Larger than the canvas, so they fill any
+    /// Blue for points, red for money. Larger than the canvas, so they fill any
     /// screen and still meet exactly at the slot.
     private var halves: some View {
         ZStack(alignment: .topLeading) {
@@ -51,8 +51,8 @@ struct LoyaltyStory: View {
             .frame(width: 1575, height: 990)
             .at(-600, -594)
             cssLinear(180, [
-                .init(color: WColor.green, location: 0),
-                .init(color: Color(red: 0, green: 122 / 255, blue: 58 / 255), location: 0.42),
+                .init(color: WColor.red, location: 0),
+                .init(color: WColor.darkRed, location: 0.42),
             ])
             .frame(width: 1575, height: 990)
             .at(-600, 396)
@@ -156,30 +156,29 @@ struct LoyaltyStory: View {
     }
 
     private var banknote: some View {
-        let green = Color(red: 0, green: 98 / 255, blue: 45 / 255)
         let value = ctx.format.number(loyalty.cashback)
         return ZStack {
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color(red: 234 / 255, green: 251 / 255, blue: 233 / 255))
-                .shadow(color: Color(red: 0, green: 30 / 255, blue: 14 / 255).opacity(0.45), radius: 9, y: 12)
+                .fill(Color.white)
+                .shadow(color: Color(red: 60 / 255, green: 0, blue: 4 / 255).opacity(0.45), radius: 9, y: 12)
             Rosette()
-                .stroke(WColor.green, lineWidth: 2)
+                .stroke(WColor.electric, lineWidth: 2)
                 .opacity(0.2)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
-            RoundedRectangle(cornerRadius: 6).strokeBorder(WColor.green, lineWidth: 2).padding(9)
-            Text(value).wFont(15).foregroundColor(green)
+            RoundedRectangle(cornerRadius: 6).strokeBorder(WColor.electric, lineWidth: 2).padding(9)
+            Text(value).wFont(15).foregroundColor(WColor.blue)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(.leading, 20).padding(.top, 18)
-            Text(value).wFont(15).foregroundColor(green)
+            Text(value).wFont(15).foregroundColor(WColor.blue)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 .padding(.trailing, 20).padding(.bottom, 18)
             HStack(spacing: 10) {
-                Text(ctx.data.currency).wFont(26).foregroundColor(green).lineLimit(1).fixedSize()
+                Text(ctx.data.currency).wFont(26).foregroundColor(WColor.blue).lineLimit(1).fixedSize()
                 CountUp(value: loyalty.cashback, duration: 1.1, delay: 3) { shown in
                     Text(ctx.format.number(shown))
                         .wFont(92, tracking: -4.6)
                         .monospacedDigit()
-                        .foregroundColor(Color(red: 0, green: 73 / 255, blue: 31 / 255))
+                        .foregroundColor(WColor.blue)
                         .lineLimit(1)
                         .minimumScaleFactor(0.3)
                 }
