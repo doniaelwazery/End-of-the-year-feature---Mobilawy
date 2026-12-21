@@ -142,7 +142,7 @@ internal fun OilStory(ctx: StoryContext) {
 @Composable
 private fun OilGauge(min: String, max: String) {
     val clock = LocalStoryClock.current
-    Box(Modifier.at(28, 296).size(319.dp, 84.dp).clearAndSetSemantics { }) {
+    Box(Modifier.at(28, 259).size(319.dp, 84.dp).clearAndSetSemantics { }) {
         Canvas(Modifier.size(319.dp, 60.dp)) {
             val time = clock.now
             inPoints { drawGauge(time) }
@@ -173,7 +173,7 @@ private fun DrawScope.drawGauge(time: StoryTime) {
     }
 }
 
-private val streamPath by lazy { artPath("M169 523 C139 543 126 500 122 768") }
+private val streamPath by lazy { artPath("M169.1 468.6 C139.1 493.9 126 439.6 122 768.5") }
 
 @Composable
 private fun OilStream() {
@@ -183,7 +183,7 @@ private fun OilStream() {
         val down = WEasing.Drop.at(time.progress(1.75f, 0.3f))
         val end = WEasing.EaseIn.at(time.progress(3.35f, 0.35f))
         val top = 812f * end
-        val bottom = 812f - 300f * (1f - down)
+        val bottom = 812f - 356f * (1f - down)
         if (bottom <= top) return@Canvas
         val alpha = 1f - end
         val flow = -22f * (time.phase(0f, 0.6f) ?: 0f)
@@ -218,7 +218,7 @@ private fun OilJug() {
         )
     }
     Canvas(
-        Modifier.place(184.2f, 409.8f, 150f, 160f).posed { time ->
+        Modifier.place(184.2f, 353.8f, 150f, 160f).posed { time ->
             val out = time.progress(3.4f, 0.7f)
             when {
                 time.isStill -> Pose(opacity = 0f)
@@ -271,7 +271,7 @@ private fun OilFill() {
         val time = clock.now
         val rise = WEasing.Pour.at(time.progress(2.8f, 1.6f))
         inPoints {
-            translate(0f, 812f - 376f * rise) {
+            translate(0f, 812f - 413f * rise) {
                 val slide = -375f * (time.phase(0f, 2.4f) ?: 0f)
                 for (tile in 0..1) {
                     translate(slide + tile * 750f, 0f) {

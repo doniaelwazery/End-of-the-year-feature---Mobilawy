@@ -28,9 +28,9 @@ struct OilStory: View {
 
             header(oil)
 
-            OilGauge().at(28, 296)
+            OilGauge().at(28, 259)
             OilStream().at(0, 0)
-            OilJug().at(184.2, 409.8)
+            OilJug().at(184.2, 353.8)
             OilFill().at(-375, 0)
         }
     }
@@ -116,7 +116,7 @@ private struct OilGauge: View {
 }
 
 private struct OilStream: View {
-    private static let path = Path(artData: "M169 523 C139 543 126 500 122 768")
+    private static let path = Path(artData: "M169.1 468.6 C139.1 493.9 126 439.6 122 768.5")
 
     var body: some View {
         Clocked { time in
@@ -126,7 +126,7 @@ private struct OilStream: View {
                 var copy = context
                 copy.opacity = 1 - end
                 let top = 812 * end
-                let bottom = 812 - 300 * (1 - down)
+                let bottom = 812 - 356 * (1 - down)
                 copy.clip(to: Path(CGRect(x: 0, y: top, width: 375, height: max(0, bottom - top))))
                 copy.stroke(Self.path, with: .color(WColor.ink), style: StrokeStyle(lineWidth: 12, lineCap: .round))
                 copy.stroke(Self.path, with: .color(Color(hex: 0xF2B33D)), style: StrokeStyle(lineWidth: 7, lineCap: .round))
@@ -208,7 +208,7 @@ private struct OilFill: View {
     private func draw(in base: GraphicsContext, time: StoryTime) {
         let rise = CubicBezier(0.3, 0.1, 0.35, 1)(time.progress(2.8, 1.6))
         var context = base
-        context.translateBy(x: 0, y: CGFloat(812 - 376 * rise))
+        context.translateBy(x: 0, y: CGFloat(812 - 413 * rise))
 
         var waves = context
         waves.translateBy(x: CGFloat(-375 * (time.phase(0, 2.4) ?? 0)), y: 0)
