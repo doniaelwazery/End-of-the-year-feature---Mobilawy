@@ -12,57 +12,68 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * The playful "Mobilawy things" floating on the stories: fuel drop, coin, coupon,
- * wrench, star burst and check. Vectors, so they stay sharp and render in the share image.
+ * The playful "Mobilawy things" floating on the stories: fuel drop, coupon ticket,
+ * star burst and the Mobilawy mark. Vectors, so they stay sharp at any size.
  */
 internal enum class StickerKind(val viewBox: Size, val defaultColor: Color) {
     Drop(Size(100f, 120f), WColor.Yellow),
-    Coin(Size(100f, 100f), WColor.Yellow),
     Ticket(Size(120f, 80f), WColor.Red),
-    Wrench(Size(100f, 100f), WColor.Yellow),
     Star(Size(100f, 100f), WColor.Red),
-    Check(Size(100f, 100f), WColor.Green),
+    Mark(ArtData.Mark.size, WColor.Red),
 }
 
 /** Draws a sticker fitted (aspect kept) and centred in the modifier's bounds. */
 @Composable
-internal fun Sticker(kind: StickerKind, modifier: Modifier, color: Color = kind.defaultColor, outline: Color = WColor.Navy) {
-    Canvas(modifier) { drawSticker(kind, color, outline) }
-}
-
-internal fun DrawScope.drawSticker(kind: StickerKind, color: Color, outline: Color = WColor.Navy) {
-    val box = kind.viewBox
-    val s = min(size.width / box.width, size.height / box.height)
-    translate((size.width - box.width * s) / 2f, (size.height - box.height * s) / 2f) {
-        scale(s, s, pivot = Offset.Zero) {
-            StickerArt.draw(this, kind, color, outline)
+internal fun Sticker(kind: StickerKind, modifier: Modifier, color: Color = kind.defaultColor, hasShadow: Boolean = false) {
+    Canvas(modifier) {
+        val box = kind.viewBox
+        val s = min(size.width / box.width, size.height / box.height)
+        translate((size.width - box.width * s) / 2f, (size.height - box.height * s) / 2f) {
+            scale(s, s, pivot = Offset.Zero) {
+                if (hasShadow) {
+                    // drop-shadow(0 8px 12px rgba(0,0,0,.25)), in the drawing's units.
+                    val unit = 1.dp.toPx() / s
+                    drawShapeShadow(StickerArt.silhouette(kind), color, Color.Black.copy(alpha = 0.25f), 12f * unit, 8f * unit)
+                }
+                StickerArt.draw(this, kind, color)
+            }
         }
     }
 }
 
 internal object StickerArt {
     private val line = Stroke(width = 5f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    private val dash = PathEffect.dashPathEffect(floatArrayOf(6f, 6f))
+    private val drop by lazy { dropPath() }
+    private val ticket by lazy { ticketPath() }
+    private val star by lazy { starPath() }
 
-    fun draw(scope: DrawScope, kind: StickerKind, color: Color, outline: Color) = with(scope) {
+    fun silhouette(kind: StickerKind): Path = when (kind) {
+        StickerKind.Drop -> drop
+        StickerKind.Ticket -> ticket
+        StickerKind.Star -> star
+        StickerKind.Mark -> ArtData.Mark.layers.first().path
+    }
+
+    fun draw(scope: DrawScope, kind: StickerKind, color: Color) = with(scope) {
+        val outline = WColor.Navy
         when (kind) {
             StickerKind.Drop -> {
-                val drop = dropPath()
                 drawPath(drop, color)
                 drawPath(drop, outline, style = line)
                 val shine = Path().apply {
@@ -71,63 +82,25 @@ internal object StickerArt {
                 }
                 drawPath(shine, Color.White.copy(alpha = 0.8f), style = Stroke(7f, cap = StrokeCap.Round))
             }
-            StickerKind.Coin -> {
-                drawCircle(color, radius = 46f, center = Offset(50f, 50f))
-                drawCircle(outline, radius = 46f, center = Offset(50f, 50f), style = line)
-                drawCircle(outline, radius = 32f, center = Offset(50f, 50f),
-                    style = Stroke(4f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f))))
-                val m = Path().apply {
-                    moveTo(36f, 64f); lineTo(36f, 38f); lineTo(50f, 54f); lineTo(64f, 38f); lineTo(64f, 64f)
-                }
-                drawPath(m, outline, style = Stroke(7f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-            }
             StickerKind.Ticket -> {
-                val ticket = ticketPath()
                 drawPath(ticket, color)
                 drawPath(ticket, outline, style = line)
-                drawLine(outline, Offset(80f, 10f), Offset(80f, 70f), strokeWidth = 4f,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
+                drawLine(outline, Offset(80f, 10f), Offset(80f, 70f), strokeWidth = 4f, pathEffect = dash)
                 // "%" sign
-                drawCircle(outline, radius = 4.5f, center = Offset(32f, 31f), style = Stroke(3.5f))
-                drawCircle(outline, radius = 4.5f, center = Offset(48f, 49f), style = Stroke(3.5f))
-                drawLine(outline, Offset(48f, 28f), Offset(32f, 52f), strokeWidth = 4f, cap = StrokeCap.Round)
-            }
-            StickerKind.Wrench -> {
-                // Outline is a wide stroke under the fill so overlapping parts merge.
-                val handle = Path().apply {
-                    addRoundRect(RoundRect(Rect(-32f, -9f, 32f, 9f), CornerRadius(9f)))
-                }
-                rotateHandle(handle)
-                drawPath(handle, outline, style = Stroke(10f))
-                drawCircle(outline, radius = 24f, center = Offset(68f, 32f), style = Stroke(10f))
-                drawPath(handle, color)
-                drawCircle(color, radius = 24f, center = Offset(68f, 32f))
-                drawCircle(outline, radius = 9f, center = Offset(68f, 32f))
+                drawCircle(outline, radius = 4.5f, center = Offset(32f, 33f), style = Stroke(3.5f))
+                drawCircle(outline, radius = 4.5f, center = Offset(48f, 48f), style = Stroke(3.5f))
+                drawLine(outline, Offset(48f, 29f), Offset(32f, 52f), strokeWidth = 4f, cap = StrokeCap.Round)
             }
             StickerKind.Star -> {
-                val star = starPath()
                 drawPath(star, color)
                 drawPath(star, outline, style = Stroke(4f, join = StrokeJoin.Round))
             }
-            StickerKind.Check -> {
-                drawCircle(color, radius = 46f, center = Offset(50f, 50f))
-                drawCircle(outline, radius = 46f, center = Offset(50f, 50f), style = line)
-                val tick = Path().apply { moveTo(30f, 52f); lineTo(44f, 66f); lineTo(70f, 36f) }
-                drawPath(tick, Color.White, style = Stroke(10f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-            }
+            StickerKind.Mark -> drawArt(ArtData.Mark)
         }
-    }
-
-    private fun DrawScope.rotateHandle(handle: Path) {
-        val matrix = androidx.compose.ui.graphics.Matrix().apply {
-            translate(36f, 64f)
-            rotateZ(-45f)
-        }
-        handle.transform(matrix)
     }
 
     /** Fuel drop, viewBox 100 × 120. */
-    fun dropPath() = Path().apply {
+    private fun dropPath() = Path().apply {
         moveTo(50f, 4f)
         cubicTo(50f, 4f, 12f, 52f, 12f, 78f)
         cubicTo(12f, 99f, 29f, 116f, 50f, 116f)
@@ -137,8 +110,8 @@ internal object StickerArt {
     }
 
     /** Coupon with rounded corners and a half-circle notch on each side, viewBox 120 × 80. */
-    fun ticketPath() = Path().apply {
-        val k = 7.73f
+    private fun ticketPath() = Path().apply {
+        val k = 7.73f // 14 × 0.552 (circle-to-bezier constant)
         moveTo(8f, 4f)
         lineTo(112f, 4f)
         quadraticTo(116f, 4f, 116f, 8f)
@@ -158,7 +131,7 @@ internal object StickerArt {
     }
 
     /** 12-point burst, viewBox 100 × 100. */
-    fun starPath() = Path().apply {
+    private fun starPath() = Path().apply {
         for (i in 0 until 24) {
             val r = if (i % 2 == 0) 49f else 36f
             val a = i / 24f * 2f * Math.PI.toFloat() - Math.PI.toFloat() / 2f
@@ -170,35 +143,11 @@ internal object StickerArt {
     }
 }
 
-/** Coupon outline with side notches, for the offer tickets. */
-internal class CouponShape(private val notch: Float, private val corner: Float) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val n = notch * density.density
-        val c = corner * density.density
-        val path = Path().apply {
-            fillType = PathFillType.EvenOdd
-            addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(c)))
-            addOval(Rect(Offset(-n, size.height / 2 - n), Size(n * 2, n * 2)))
-            addOval(Rect(Offset(size.width - n, size.height / 2 - n), Size(n * 2, n * 2)))
-        }
-        return Outline.Generic(path)
-    }
-}
-
 /** Rounded top (22) and tighter bottom (10) corners, for the loyalty columns. */
 internal class ColumnShape(private val top: Float = 22f, private val bottom: Float = 10f) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val t = top * density.density
-        val b = bottom * density.density
-        return Outline.Rounded(
-            RoundRect(
-                rect = Rect(Offset.Zero, size),
-                topLeft = CornerRadius(t), topRight = CornerRadius(t),
-                bottomRight = CornerRadius(b), bottomLeft = CornerRadius(b),
-            ),
-        )
+        val t = CornerRadius(top * density.density)
+        val b = CornerRadius(bottom * density.density)
+        return Outline.Rounded(RoundRect(Rect(Offset.Zero, size), topLeft = t, topRight = t, bottomRight = b, bottomLeft = b))
     }
 }
-
-/** Draws [block] rotated by [degrees] around [pivot]. */
-internal inline fun DrawScope.rotated(degrees: Float, pivot: Offset, block: DrawScope.() -> Unit) = rotate(degrees, pivot, block)

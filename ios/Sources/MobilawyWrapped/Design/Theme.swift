@@ -1,21 +1,22 @@
 import SwiftUI
 import UIKit
 
-/// Mobilawy brand colours used by the Wrapped.
+/// Mobilawy brand colours used by the Wrap-up.
 enum WColor {
     static let blue = Color(hex: 0x0C479D)
     static let electric = Color(hex: 0x1A5FC4)
     static let violet = Color(hex: 0x0A3878)
     static let navy = Color(hex: 0x001450)
     static let night = Color(hex: 0x001033)
+    static let ink = Color(hex: 0x0B1A3C)
     static let red = Color(hex: 0xFE000C)
     static let darkRed = Color(hex: 0xB0000A)
     static let orange = Color(hex: 0xF05822)
-    static let lightOrange = Color(hex: 0xF47B2C)
     static let yellow = Color(hex: 0xF2AC33)
     static let green = Color(hex: 0x00A14D)
-    static let mint = Color(hex: 0x1FD47A)
-    static let deepGreen = Color(hex: 0x00351B)
+    static let leaf = Color(hex: 0x31A35D)
+    static let deepLeaf = Color(hex: 0x22814A)
+    static let gray = Color(hex: 0x6D6E71)
     static let white = Color.white
 }
 
@@ -77,6 +78,8 @@ private struct WrappedFontModifier: ViewModifier {
             .font(Font(uiFont as CTFont))
             .tracking(tracking)
             .lineSpacing(lineHeight.map { max(0, $0 - uiFont.lineHeight) } ?? 0)
+            // CSS shares the extra line height above and below the text.
+            .padding(.vertical, lineHeight.map { ($0 - uiFont.lineHeight) / 2 } ?? 0)
     }
 }
 

@@ -40,7 +40,7 @@ import com.mobilawy.wrapped.R
 import com.mobilawy.wrapped.design.WColor
 import com.mobilawy.wrapped.design.WText
 
-/** Progress bars, logo, "Wrapped 2026" tag and close button on top of every story. */
+/** Progress bars, logo, "Your 2026 Wrap-up" tag and close button on top of every story. */
 @Composable
 internal fun StoryChrome(player: StoryPlayerState, year: String, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val dark = player.current.usesDarkInk
@@ -82,7 +82,7 @@ internal fun StoryChrome(player: StoryPlayerState, year: String, onClose: () -> 
                 modifier = Modifier.height(24.dp),
             )
             WText(
-                stringResource(R.string.wrapped_wrapped_tag, year), 10f, color = ink, lineHeight = 14f,
+                stringResource(R.string.wrapped_tag, year), 10f, color = ink, lineHeight = 14f,
                 modifier = Modifier
                     .border(1.dp, ink, RoundedCornerShape(20.dp))
                     .padding(horizontal = 8.dp, vertical = 2.dp),

@@ -24,8 +24,10 @@ final class StoryPlayer: ObservableObject {
     var current: WrappedStoryKind { kinds[index] }
     var isLast: Bool { index == kinds.count - 1 }
 
-    private var accumulated: TimeInterval = 0
-    private var resumedAt: Date?
+    /// Drives every animation of the current story. A new one starts with each story.
+    private(set) var clock = StoryClock(isRunning: false)
+    /// Story time at which a waiting story moves on, set once a quiz is answered.
+    private var deadline: TimeInterval?
     private var advanceTask: Task<Void, Never>?
     private var didComplete = false
     private let onEvent: ((WrappedEvent) -> Void)?
@@ -47,10 +49,10 @@ final class StoryPlayer: ObservableObject {
     }
 
     func show(_ newIndex: Int) {
+        clock = StoryClock(isRunning: !isPaused)
+        deadline = nil
         index = min(max(0, newIndex), kinds.count - 1)
         epoch += 1
-        accumulated = 0
-        resumedAt = isPaused ? nil : Date()
         onEvent?(.storyViewed(current, index: index))
         if current == .summary, !didComplete {
             didComplete = true
@@ -62,6 +64,12 @@ final class StoryPlayer: ObservableObject {
     func next() {
         guard !isLast else { return }
         show(index + 1)
+    }
+
+    /// Moves on `seconds` from now. Holding or sharing delays it, like everything else.
+    func advance(after seconds: TimeInterval) {
+        deadline = clock.elapsed() + seconds
+        scheduleAdvance()
     }
 
     /// On the first story this restarts it, like Instagram.
@@ -78,8 +86,7 @@ final class StoryPlayer: ObservableObject {
         let wasPaused = isPaused
         pauseReasons.insert(reason)
         guard !wasPaused else { return }
-        accumulated = elapsed(at: Date())
-        resumedAt = nil
+        clock.pause()
         advanceTask?.cancel()
     }
 
@@ -87,12 +94,12 @@ final class StoryPlayer: ObservableObject {
         guard pauseReasons.contains(reason) else { return }
         pauseReasons.remove(reason)
         guard !isPaused else { return }
-        resumedAt = Date()
+        clock.resume()
         scheduleAdvance()
     }
 
     func elapsed(at date: Date) -> TimeInterval {
-        accumulated + (resumedAt.map { date.timeIntervalSince($0) } ?? 0)
+        clock.elapsed(at: date)
     }
 
     /// 0…1 for the current story. Stories that wait for the user show a full bar.
@@ -107,7 +114,7 @@ final class StoryPlayer: ObservableObject {
 
     private func scheduleAdvance() {
         advanceTask?.cancel()
-        guard let duration = current.defaultDuration, !isPaused else { return }
+        guard let duration = current.defaultDuration ?? deadline, !isPaused else { return }
         let remaining = max(0, duration - elapsed(at: Date()))
         let expectedEpoch = epoch
         advanceTask = Task { [weak self] in

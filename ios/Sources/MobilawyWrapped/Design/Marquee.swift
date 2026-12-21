@@ -9,13 +9,11 @@ struct Marquee<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     @State private var unitWidth: CGFloat = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(paused: reduceMotion || unitWidth == 0)) { timeline in
-            let time = timeline.date.timeIntervalSinceReferenceDate
-            let progress = CGFloat(time.truncatingRemainder(dividingBy: duration) / duration)
-            let x = reduceMotion ? 0 : (reversed ? -unitWidth + progress * unitWidth : -progress * unitWidth)
+        Clocked { time in
+            let progress = CGFloat(time.phase(0, duration) ?? 0)
+            let x = -unitWidth * (reversed ? 1 - progress : progress)
             HStack(spacing: 0) {
                 content()
                     .fixedSize()

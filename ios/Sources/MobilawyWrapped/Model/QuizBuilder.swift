@@ -1,24 +1,22 @@
 import Foundation
 
 struct QuizOption: Equatable, Identifiable {
-    let litres: Int
+    let value: Int
     let isCorrect: Bool
-    var id: Int { litres }
+    var id: Int { value }
 }
 
-/// Builds the three "How many litres?" answers.
+/// Builds the three answers of a quiz (fuel fills or oil changes).
 enum QuizBuilder {
-    static func options(for fuel: WrappedData.Fuel) -> [QuizOption] {
-        let actual = fuel.litres
-
-        if let provided = fuel.quizOptions, provided.count >= 2, provided.contains(actual),
-           Set(provided).count == provided.count {
-            return provided.map { QuizOption(litres: $0, isCorrect: $0 == actual) }
+    /// `provided` are the backend's answers. They are used when they contain `actual`
+    /// and are all different; otherwise two believable wrong answers are generated.
+    static func options(actual: Int, provided: [Int]?) -> [QuizOption] {
+        if let provided, provided.count == 3, provided.contains(actual), Set(provided).count == provided.count {
+            return provided.map { QuizOption(value: $0, isCorrect: $0 == actual) }
         }
 
-        // The correct answer's position (first, middle, last) changes from user to user,
-        // so the right answer is not always the middle one. Options stay in ascending order.
-        let slot = (actual / 10) % 3
+        // The correct answer's position changes from user to user. Options stay ascending.
+        let slot = (actual >= 30 ? actual / 10 : actual) % 3
         let factors: [Double]
         switch slot {
         case 0: factors = [1.55, 2.2]   // correct is the smallest
@@ -26,17 +24,17 @@ enum QuizBuilder {
         default: factors = [0.45, 0.7]  // correct is the largest
         }
 
+        let step = stepFor(actual)
         var values: [Int] = [actual]
         for factor in factors {
             var candidate = nice(Double(actual) * factor)
-            let step = stepFor(actual)
             while candidate <= 0 || values.contains(candidate) {
                 candidate += factor < 1 ? -step : step
                 if candidate <= 0 { candidate = actual + step * (values.count + 1) }
             }
             values.append(candidate)
         }
-        return values.sorted().map { QuizOption(litres: $0, isCorrect: $0 == actual) }
+        return values.sorted().map { QuizOption(value: $0, isCorrect: $0 == actual) }
     }
 
     private static func stepFor(_ value: Int) -> Int {

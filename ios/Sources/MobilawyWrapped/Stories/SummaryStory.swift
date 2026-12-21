@@ -1,127 +1,158 @@
 import SwiftUI
 
-/// 11 · Summary: the shareable year card plus "Share My Wrapped" and "Watch Again".
+/// 13 · Summary: the year on one screen, plus "Share My Wrap-up" and "Watch Again".
 struct SummaryStory: View {
     let ctx: StoryContext
 
     var body: some View {
-        let stats = SummaryStats(ctx.data, format: ctx.format)
-
         StoryCanvas {
-            cssLinear(160, [WColor.violet, WColor.blue, WColor.electric])
+            SummaryStory.background
         } content: {
-            VStack(spacing: 2) {
-                Marquee(duration: 20) {
-                    Text(marqueeText(L10n.format("marquee.yearWrapped", ctx.year))).wFont(90, tracking: -3.6)
-                }
-                .frame(height: 92)
-                Marquee(duration: 16, reversed: true) {
-                    OutlinedText(text: marqueeText(L10n.string("marquee.fullTank")), size: 90, tracking: -3.6, stroke: .white, lineWidth: 2)
-                }
-                .frame(height: 92)
-            }
-            .foregroundColor(.white)
-            .frame(width: 595)
-            .opacity(0.18)
-            .rotationEffect(.degrees(-9))
-            .at(-110, 60)
+            SummaryHeader(data: ctx.data, format: ctx.format, showsRank: ctx.showsRank, isAnimated: true)
+                .frame(width: 375)
+                .at(0, 140)
 
-            Appear(delay: 0.1, animation: .wSpring(0.9)) { on in
-                card(stats)
-                    .offset(y: on ? 0 : 80)
-                    .rotationEffect(.degrees(on ? 0 : -6))
-                    .scaleEffect(on ? 1 : 0.9)
-                    .opacity(on ? 1 : 0)
-            }
-            .at(20, 124)
+            SummaryGrid(tiles: SummaryTile.make(ctx.data, format: ctx.format), spacing: 12, isAnimated: true)
+                .at(24, 353)
+
+            Text(L10n.format("summary.tagline", ctx.nextYear))
+                .wFont(14, lineHeight: 17)
+                .foregroundColor(.white)
+                .frame(width: 375)
+                .rise(1)
+                .at(0, 608)
 
             VStack(spacing: 10) {
-                Button(action: ctx.share) {
-                    Label(L10n.string("summary.share"), systemImage: "square.and.arrow.up")
-                        .wFont(15)
-                        .foregroundColor(WColor.blue)
-                        .frame(width: 335, height: 50)
-                        .background(Capsule().fill(Color.white))
-                }
-                Button(action: ctx.replay) {
-                    Text(L10n.string("summary.replay"))
-                        .wFont(15)
-                        .foregroundColor(.white)
-                        .frame(width: 335, height: 50)
-                        .overlay(Capsule().strokeBorder(Color.white, lineWidth: 1.5))
-                }
+                StoryButton(title: L10n.string("summary.share"), action: ctx.share)
+                StoryButton(title: L10n.string("summary.replay"), filled: false, action: ctx.replay)
             }
-            .buttonStyle(PressableButtonStyle())
-            .at(20, 640)
+            .at(20, 650)
         }
     }
 
-    private func card(_ stats: SummaryStats) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                WrappedLogo(style: .white, height: 22)
-                Spacer()
-                Text(L10n.format("summary.tag", ctx.year))
-                    .wFont(11, tracking: 1.54)
-                    .foregroundColor(WColor.yellow)
-            }
-            WrappedFontsReader { fonts in
-                highlighted(headline, emphasis: WColor.yellow, fonts: fonts, size: 26)
-            }
-            .wFont(26, tracking: -0.52, lineHeight: 28)
-            .foregroundColor(.white)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 14)
-            .padding(.bottom, 12)
-
-            StatsGrid(stats: stats, spacing: 10, popDelay: 0.3) { stat, wide in
-                StatCell(stat: stat, wide: wide)
-            }
-        }
-        .padding(18)
-        .frame(width: 335, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 26).fill(WColor.night))
-        .shadow(color: .black.opacity(0.6), radius: 30, y: 30)
-    }
-
-    private var headline: String {
-        if ctx.showsRank, let rank = ctx.data.rank {
-            return L10n.format("summary.whoRank", ctx.data.user.firstName, ctx.format.number(rank.topPercent))
-        }
-        return L10n.format("summary.who", ctx.data.user.firstName, ctx.year)
+    static var background: LinearGradient {
+        cssLinear(180, [Color(hex: 0x0A2A6B), WColor.navy])
     }
 }
 
-private struct StatCell: View {
-    let stat: SummaryStat
-    let wide: Bool
+/// "Karim · 2026 Wrap-up / You're in the top / 5% / of Mobilawy drivers in 2026".
+/// Without a rank to show: "Your 2026 on the road".
+struct SummaryHeader: View {
+    let data: WrappedData
+    let format: WrappedFormatter
+    let showsRank: Bool
+    let isAnimated: Bool
 
     var body: some View {
-        Group {
-            if wide {
-                HStack {
-                    label
-                    Spacer()
-                    Text(stat.value).wFont(34, tracking: -1.02, lineHeight: 36)
-                }
+        let year = format.year(data.year)
+        VStack(spacing: 0) {
+            Text(L10n.format("summary.who", data.user.firstName, year))
+                .wFont(13, lineHeight: 16)
+                .rise(0, if: isAnimated)
+
+            if showsRank, let rank = data.rank {
+                Text(L10n.string("summary.top"))
+                    .wFont(26, tracking: -0.52, lineHeight: 32)
+                    .padding(.top, 10)
+                    .rise(0.1, if: isAnimated)
+                Text(L10n.format("rank.value", format.number(rank.topPercent)))
+                    .wFont(96, lineHeight: 100)
+                    .foregroundColor(WColor.yellow)
+                    .padding(.top, 4)
+                    .pop(0.25, if: isAnimated)
+                Text(L10n.format("rank.caption", year))
+                    .wFont(14, .regular, lineHeight: 17)
+                    .padding(.top, 6)
+                    .rise(0.4, if: isAnimated)
             } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    label
-                    Text(stat.value)
-                        .wFont(22, tracking: -0.66, lineHeight: 26)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                }
+                Text(L10n.format("summary.noRank", year))
+                    .wFont(44, tracking: -0.88, lineHeight: 50)
+                    .foregroundColor(WColor.yellow)
+                    .multilineTextAlignment(.center)
+                    .frame(width: 300)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 26)
+                    .pop(0.25, if: isAnimated)
             }
         }
-        .padding(.vertical, 16)
-        .padding(.horizontal, 14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .foregroundColor(stat.foreground)
-        .background(RoundedRectangle(cornerRadius: 14).fill(stat.background))
+        .foregroundColor(.white)
+    }
+}
+
+/// One coloured box. Boxes whose value is missing or zero are not made.
+struct SummaryTile: Identifiable, Equatable {
+    let id: String
+    let label: String
+    let value: String
+    let background: Color
+    let foreground: Color
+
+    static func make(_ data: WrappedData, format: WrappedFormatter) -> [SummaryTile] {
+        var tiles: [SummaryTile] = []
+        if let changes = data.oil?.changes, changes > 0 {
+            tiles.append(SummaryTile(id: "oil", label: L10n.string("summary.oil"), value: format.number(changes),
+                                     background: WColor.yellow, foreground: WColor.navy))
+        }
+        if let fuel = data.fuel, fuel.fills > 0 {
+            let grade = fuel.grade ?? ""
+            let label = grade.isEmpty ? L10n.string("fuel.fillsNoGrade") : L10n.format("fuel.fills", grade)
+            tiles.append(SummaryTile(id: "fuel", label: label.prefix(1).uppercased() + label.dropFirst(), value: format.number(fuel.fills),
+                                     background: WColor.orange, foreground: .white))
+        }
+        if let points = data.loyalty?.pointsEarned, points > 0 {
+            tiles.append(SummaryTile(id: "points", label: L10n.string("summary.points"), value: format.number(points),
+                                     background: WColor.electric, foreground: .white))
+        }
+        if let km = data.odometer?.km, km > 0 {
+            tiles.append(SummaryTile(id: "km", label: L10n.string("summary.km"), value: format.number(km),
+                                     background: WColor.green, foreground: .white))
+        }
+        return tiles
+    }
+}
+
+/// Up to 2 × 2 boxes. They stay in place when one is missing.
+struct SummaryGrid: View {
+    let tiles: [SummaryTile]
+    let spacing: CGFloat
+    let isAnimated: Bool
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(Array(tiles.enumerated()), id: \.element.id) { index, tile in
+                box(tile)
+                    .pop(0.5 + 0.1 * Double(index), duration: 0.6, if: isAnimated)
+                    .at(CGFloat(index % 2) * (158 + spacing), CGFloat(index / 2) * (92 + spacing))
+            }
+        }
+        .frame(width: 316 + spacing, height: 184 + spacing, alignment: .topLeading)
     }
 
-    private var label: some View {
-        Text(stat.label.uppercased()).wFont(11, tracking: 0.88)
+    private func box(_ tile: SummaryTile) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(tile.label).wFont(13, lineHeight: 16)
+            Text(tile.value).wFont(30, tracking: -0.6, lineHeight: 37)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .frame(width: 158, height: 92, alignment: .topLeading)
+        .foregroundColor(tile.foreground)
+        .background(RoundedRectangle(cornerRadius: 16).fill(tile.background))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private extension View {
+    /// The share image uses the same views without animation.
+    @ViewBuilder
+    func rise(_ delay: Double, if isAnimated: Bool) -> some View {
+        if isAnimated { rise(delay) } else { self }
+    }
+
+    @ViewBuilder
+    func pop(_ delay: Double, duration: Double = 0.8, if isAnimated: Bool) -> some View {
+        if isAnimated { pop(delay, duration: duration) } else { self }
     }
 }

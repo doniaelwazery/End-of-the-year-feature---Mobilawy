@@ -55,8 +55,9 @@ struct WrappedFormatter {
         return symbols[month - 1]
     }
 
-    func shortMonth(_ month: Int) -> String {
-        guard let symbols = dateFormatter.shortStandaloneMonthSymbols, (1...12).contains(month), symbols.count >= month else { return "" }
-        return symbols[month - 1]
+    /// The year in Arabic digits, for the Arabic wishes: 2027 → ٢٠٢٧.
+    func arabicYear(_ value: Int) -> String {
+        let digits = Array("٠١٢٣٤٥٦٧٨٩")
+        return String(String(value).compactMap { $0.wholeNumberValue.map { digits[$0] } })
     }
 }

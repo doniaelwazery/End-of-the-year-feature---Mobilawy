@@ -1,26 +1,21 @@
 import SwiftUI
 
-/// The playful "Mobilawy things" floating on the stories: fuel drop, coin,
-/// coupon ticket, wrench, star burst and check. Drawn as vectors so they stay
-/// sharp at any size and render in the share image.
+/// The playful "Mobilawy things" floating on the stories: fuel drop, coupon ticket,
+/// star burst and the Mobilawy mark. Vectors, so they stay sharp at any size.
 enum StickerKind {
-    case drop, coin, ticket, wrench, star, check
+    case drop, ticket, star, mark
 
     var viewBox: CGSize {
         switch self {
         case .drop: return CGSize(width: 100, height: 120)
         case .ticket: return CGSize(width: 120, height: 80)
-        default: return CGSize(width: 100, height: 100)
+        case .star: return CGSize(width: 100, height: 100)
+        case .mark: return ArtData.mark.size
         }
     }
 
     var defaultColor: Color {
-        switch self {
-        case .drop, .coin: return WColor.yellow
-        case .ticket, .star: return WColor.red
-        case .wrench: return WColor.yellow
-        case .check: return WColor.green
-        }
+        self == .drop ? WColor.yellow : WColor.red
     }
 }
 
@@ -53,20 +48,6 @@ enum StickerArt {
             shine.addCurve(to: CGPoint(x: 46, y: 94), control1: CGPoint(x: 32, y: 84), control2: CGPoint(x: 38, y: 92))
             context.stroke(shine, with: .color(.white.opacity(0.8)), style: StrokeStyle(lineWidth: 7, lineCap: .round))
 
-        case .coin:
-            let coin = Path(ellipseIn: CGRect(x: 4, y: 4, width: 92, height: 92))
-            context.fill(coin, with: .color(color))
-            context.stroke(coin, with: .color(outline), style: line)
-            context.stroke(Path(ellipseIn: CGRect(x: 18, y: 18, width: 64, height: 64)), with: .color(outline),
-                           style: StrokeStyle(lineWidth: 4, dash: [6, 6]))
-            var letter = Path()
-            letter.move(to: CGPoint(x: 36, y: 64))
-            letter.addLine(to: CGPoint(x: 36, y: 38))
-            letter.addLine(to: CGPoint(x: 50, y: 54))
-            letter.addLine(to: CGPoint(x: 64, y: 38))
-            letter.addLine(to: CGPoint(x: 64, y: 64))
-            context.stroke(letter, with: .color(outline), style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
-
         case .ticket:
             let ticket = ticketPath()
             context.fill(ticket, with: .color(color))
@@ -78,33 +59,13 @@ enum StickerArt {
             context.draw(Text("%").font(.system(size: 26, weight: .bold)).foregroundColor(outline),
                          at: CGPoint(x: 40, y: 41), anchor: .center)
 
-        case .wrench:
-            // Outline is drawn as a wide stroke under the fill, so overlapping
-            // parts merge into one clean silhouette.
-            let handle = Path(roundedRect: CGRect(x: -32, y: -9, width: 64, height: 18), cornerRadius: 9)
-                .applying(CGAffineTransform(rotationAngle: -.pi / 4).concatenating(CGAffineTransform(translationX: 36, y: 64)))
-            let head = Path(ellipseIn: CGRect(x: 44, y: 8, width: 48, height: 48))
-            let hole = Path(ellipseIn: CGRect(x: 59, y: 23, width: 18, height: 18))
-            context.stroke(handle, with: .color(outline), lineWidth: 10)
-            context.stroke(head, with: .color(outline), lineWidth: 10)
-            context.fill(handle, with: .color(color))
-            context.fill(head, with: .color(color))
-            context.fill(hole, with: .color(outline))
-
         case .star:
             let star = starPath()
             context.fill(star, with: .color(color))
             context.stroke(star, with: .color(outline), style: StrokeStyle(lineWidth: 4, lineJoin: .round))
 
-        case .check:
-            let circle = Path(ellipseIn: CGRect(x: 4, y: 4, width: 92, height: 92))
-            context.fill(circle, with: .color(color))
-            context.stroke(circle, with: .color(outline), style: line)
-            var tick = Path()
-            tick.move(to: CGPoint(x: 30, y: 52))
-            tick.addLine(to: CGPoint(x: 44, y: 66))
-            tick.addLine(to: CGPoint(x: 70, y: 36))
-            context.stroke(tick, with: .color(.white), style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))
+        case .mark:
+            ArtData.mark.draw(in: context)
         }
     }
 
@@ -153,27 +114,6 @@ enum StickerArt {
             if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
         }
         path.closeSubpath()
-        return path
-    }
-}
-
-/// Shape version of the burst, for clipping and backgrounds.
-struct BurstShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        StickerArt.starPath().applying(CGAffineTransform(scaleX: rect.width / 100, y: rect.height / 100))
-    }
-}
-
-/// Ticket outline with side notches, used for the offer coupons.
-struct CouponShape: Shape {
-    var notchRadius: CGFloat = 12
-    var cornerRadius: CGFloat = 16
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path(roundedRect: rect, cornerRadius: cornerRadius)
-        let r = notchRadius
-        path.addEllipse(in: CGRect(x: rect.minX - r, y: rect.midY - r, width: r * 2, height: r * 2))
-        path.addEllipse(in: CGRect(x: rect.maxX - r, y: rect.midY - r, width: r * 2, height: r * 2))
         return path
     }
 }

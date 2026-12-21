@@ -11,7 +11,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -65,23 +64,4 @@ internal fun StoryCanvas(
         background()
         DesignCanvas(content = content)
     }
-}
-
-/**
- * A soft radial glow, like CSS `radial-gradient(… at x% y%, color, transparent)`.
- * [center] and [radius] are fractions of the box (radius of its width).
- */
-@Composable
-internal fun RadialGlow(color: Color, center: androidx.compose.ui.geometry.Offset, radius: Float, modifier: Modifier = Modifier.fillMaxSize()) {
-    Box(
-        modifier.drawBehind {
-            drawRect(
-                Brush.radialGradient(
-                    colors = listOf(color, color.copy(alpha = 0f)),
-                    center = androidx.compose.ui.geometry.Offset(size.width * center.x, size.height * center.y),
-                    radius = size.width * radius,
-                ),
-            )
-        },
-    )
 }

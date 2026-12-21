@@ -1,11 +1,14 @@
 import SwiftUI
 import UIKit
 
-/// The full-screen Wrapped experience.
+/// The full-screen "Your 2026 Wrap-up" experience.
+///
+/// Usually opened from the banner with `.wrappedCover(isPresented:data:)`. It can
+/// also be presented on its own, e.g. from a push notification:
 ///
 /// ```swift
-/// .fullScreenCover(isPresented: $showWrapped) {
-///     WrappedView(data: wrapped) { showWrapped = false }
+/// .fullScreenCover(isPresented: $showWrapUp) {
+///     WrappedView(data: wrapUp) { showWrapUp = false }
 /// }
 /// ```
 ///
@@ -42,6 +45,7 @@ public struct WrappedView: View {
 
             GeometryReader { geo in
                 story(player.current)
+                    .environment(\.storyClock, player.clock)
                     .id(player.epoch)
                     .transition(.opacity.animation(.easeInOut(duration: 0.25)))
                     .contentShape(Rectangle())
@@ -53,14 +57,18 @@ public struct WrappedView: View {
             }
             .ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                StoryChrome(player: player, year: format.year(data.year), onClose: close)
-                Spacer()
-                if player.current.showsSharePill {
-                    SharePill(darkInk: player.current.usesDarkInk) { share(from: player.current) }
-                        .padding(.bottom, 14)
-                        .transition(.opacity)
+            GeometryReader { geo in
+                VStack(spacing: 0) {
+                    StoryChrome(player: player, year: format.year(data.year), onClose: close)
+                    Spacer()
+                    if player.current.showsSharePill {
+                        SharePill(darkInk: player.current.usesDarkInk) { share(from: player.current) }
+                            // 30pt from the bottom of the screen in the design.
+                            .padding(.bottom, max(0, 30 - geo.safeAreaInsets.bottom))
+                            .transition(.opacity)
+                    }
                 }
+                .frame(width: geo.size.width, height: geo.size.height)
             }
 
             if player.isPaused && isHolding {
@@ -76,6 +84,8 @@ public struct WrappedView: View {
             }
         }
         .environment(\.wrappedFonts, configuration.fonts)
+        // The design has fixed positions and is not mirrored on Arabic phones.
+        .environment(\.layoutDirection, .leftToRight)
         .statusBarHidden(true)
         .animation(.easeInOut(duration: 0.25), value: player.epoch)
         .onAppear { player.start() }
@@ -98,20 +108,25 @@ public struct WrappedView: View {
             next: { player.next() },
             replay: { player.replay() },
             share: { share(from: kind) },
-            quizAnswered: { correct in player.emit(.quizAnswered(correct: correct)) }
+            quizAnswered: { correct in
+                player.emit(.quizAnswered(kind, correct: correct))
+                player.advance(after: 2.2)
+            }
         )
         switch kind {
         case .intro: IntroStory(ctx: ctx)
-        case .quiz: QuizStory(ctx: ctx)
+        case .time: TimeStory(ctx: ctx)
+        case .car: CarStory(ctx: ctx)
+        case .fuelQuiz, .oilQuiz: QuizStory(ctx: ctx, kind: kind)
         case .fuel: FuelStory(ctx: ctx)
         case .oil: OilStory(ctx: ctx)
-        case .services: ServicesStory(ctx: ctx)
+        case .kilometres: KilometresStory(ctx: ctx)
+        case .roadside: RoadsideStory(ctx: ctx)
         case .loyalty: LoyaltyStory(ctx: ctx)
-        case .tier: TierStory(ctx: ctx)
-        case .offers: OffersStory(ctx: ctx)
         case .suspense: SuspenseStory(ctx: ctx)
         case .rank: RankStory(ctx: ctx)
         case .summary: SummaryStory(ctx: ctx)
+        case .newYear: NewYearStory(ctx: ctx)
         }
     }
 
@@ -120,8 +135,8 @@ public struct WrappedView: View {
     private func handleTap(x: CGFloat, width: CGFloat) {
         if ignoreNextTap { ignoreNextTap = false; return }
         let goesBack = x < width * 0.3
-        // The quiz needs an answer and the summary is the end, so only "back" works there.
-        if !goesBack, player.current == .quiz || player.isLast { return }
+        // Quizzes need an answer and the wish is the end, so only "back" works there.
+        if !goesBack, player.current.isQuiz || player.isLast { return }
         goesBack ? player.previous() : player.next()
     }
 

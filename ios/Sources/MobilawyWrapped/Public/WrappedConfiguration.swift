@@ -1,6 +1,6 @@
 import UIKit
 
-/// Options for the Wrapped experience. The defaults match the approved design.
+/// Options for the Wrap-up experience. The defaults match the approved design.
 public struct WrappedConfiguration {
     /// Font names registered by the host app. When a font cannot be loaded the
     /// system font is used, so the feature still works without EMprint.
@@ -9,7 +9,7 @@ public struct WrappedConfiguration {
     /// The rank story ("Top 5%") only shows when `topPercent` is at or under this value.
     public var rankRevealThreshold: Int
 
-    /// Turn the "guess your litres" quiz off without changing the backend.
+    /// Turn both quizzes off without changing the backend.
     public var isQuizEnabled: Bool
 
     /// Analytics hook. Called on the main thread.
@@ -32,7 +32,8 @@ public struct WrappedConfiguration {
 public enum WrappedEvent: Equatable {
     case opened(storyCount: Int)
     case storyViewed(WrappedStoryKind, index: Int)
-    case quizAnswered(correct: Bool)
+    /// Sent once per quiz. Remember it to show the small `WrappedBanner`.
+    case quizAnswered(WrappedStoryKind, correct: Bool)
     case shareTapped(from: WrappedStoryKind)
     /// `activity` is the iOS activity type raw value (e.g. Instagram's share extension), or nil if cancelled.
     case shareFinished(activity: String?, completed: Bool)

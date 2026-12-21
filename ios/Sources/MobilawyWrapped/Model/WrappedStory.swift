@@ -2,25 +2,33 @@ import Foundation
 
 /// The stories that can appear, in playback order.
 public enum WrappedStoryKind: String, CaseIterable, Sendable {
-    case intro, quiz, fuel, oil, services, loyalty, tier, offers, suspense, rank, summary
+    case intro, time, car, fuelQuiz, fuel, oilQuiz, oil, kilometres, roadside, loyalty, suspense, rank, summary, newYear
 
     /// Auto-advance time. `nil` means the story waits for the user
-    /// (quiz needs an answer, summary is the last card).
+    /// (quizzes need an answer, the last two have buttons).
     public var defaultDuration: TimeInterval? {
         switch self {
         case .intro: return 6.5
-        case .quiz, .summary: return nil
-        case .fuel, .rank: return 7
+        case .time, .fuel, .rank: return 7
+        case .oil: return 6.8
+        case .car, .kilometres, .roadside, .loyalty: return 7.5
         case .suspense: return 4.2
-        case .oil, .services, .loyalty, .tier, .offers: return 7.5
+        case .fuelQuiz, .oilQuiz, .summary, .newYear: return nil
         }
     }
 
-    /// Light backgrounds use navy chrome instead of white.
-    var usesDarkInk: Bool { self == .quiz || self == .rank }
+    var isQuiz: Bool { self == .fuelQuiz || self == .oilQuiz }
 
-    /// The "Share this story" pill is hidden on the intro, quiz and summary.
-    var showsSharePill: Bool { !(self == .intro || self == .quiz || self == .summary) }
+    /// Light backgrounds use navy chrome instead of white.
+    var usesDarkInk: Bool { self == .oil || self == .rank }
+
+    /// "Share this story" shows on car, fuel, oil, kilometres, roadside, loyalty and Top X% only.
+    var showsSharePill: Bool {
+        switch self {
+        case .car, .fuel, .oil, .kilometres, .roadside, .loyalty, .rank: return true
+        default: return false
+        }
+    }
 }
 
 /// Decides which stories a user sees, from their data.
@@ -28,29 +36,33 @@ enum StoryBuilder {
     static func stories(for data: WrappedData, configuration: WrappedConfiguration) -> [WrappedStoryKind] {
         var kinds: [WrappedStoryKind] = [.intro]
 
-        if let fuel = data.fuel, fuel.litres > 0 {
-            if configuration.isQuizEnabled { kinds.append(.quiz) }
+        if let since = data.user.memberSince, since.year <= data.year {
+            kinds.append(.time)
+        }
+        if data.car != nil {
+            kinds.append(.car)
+        }
+        if let fuel = data.fuel, fuel.fills > 0 {
+            if configuration.isQuizEnabled { kinds.append(.fuelQuiz) }
             kinds.append(.fuel)
         }
         if let oil = data.oil, oil.changes > 0 {
+            if configuration.isQuizEnabled { kinds.append(.oilQuiz) }
             kinds.append(.oil)
         }
-        if let services = data.services, services.visits > 0, !services.top.isEmpty {
-            kinds.append(.services)
+        if let odometer = data.odometer, odometer.km > 0 {
+            kinds.append(.kilometres)
         }
-        if let loyalty = data.loyalty, loyalty.pointsEarned + loyalty.coins + loyalty.cashback > 0 {
+        if let roadside = data.roadside, roadside.requests > 0 {
+            kinds.append(.roadside)
+        }
+        if let loyalty = data.loyalty, loyalty.pointsEarned > 0 || loyalty.cashback > 0 {
             kinds.append(.loyalty)
-        }
-        if data.tier != nil {
-            kinds.append(.tier)
-        }
-        if let offers = data.offers, offers.redeemed > 0 {
-            kinds.append(.offers)
         }
         if showsRank(data, configuration: configuration) {
             kinds.append(contentsOf: [.suspense, .rank])
         }
-        kinds.append(.summary)
+        kinds.append(contentsOf: [.summary, .newYear])
         return kinds
     }
 

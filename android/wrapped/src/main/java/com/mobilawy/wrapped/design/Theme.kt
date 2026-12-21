@@ -2,11 +2,16 @@ package com.mobilawy.wrapped.design
 
 import android.provider.Settings
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -26,6 +31,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,36 +42,46 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Mobilawy brand colours used by the Wrapped. */
+/** Mobilawy brand colours used by the Wrap-up. */
 internal object WColor {
     val Blue = Color(0xFF0C479D)
     val Electric = Color(0xFF1A5FC4)
     val Violet = Color(0xFF0A3878)
     val Navy = Color(0xFF001450)
     val Night = Color(0xFF001033)
+    val Ink = Color(0xFF0B1A3C)
     val Red = Color(0xFFFE000C)
     val DarkRed = Color(0xFFB0000A)
     val Orange = Color(0xFFF05822)
-    val LightOrange = Color(0xFFF47B2C)
     val Yellow = Color(0xFFF2AC33)
     val Green = Color(0xFF00A14D)
-    val Mint = Color(0xFF1FD47A)
-    val DeepGreen = Color(0xFF00351B)
+    val Leaf = Color(0xFF31A35D)
+    val DeepLeaf = Color(0xFF22814A)
+    val Gray = Color(0xFF6D6E71)
     val White = Color.White
 }
 
-/** Easing curves from the prototype. */
+/** The prototype's CSS timing functions. */
 internal object WEasing {
-    /** cubic-bezier(.22, 1, .36, 1): fast start, soft landing. */
+    val Linear: Easing = LinearEasing
+    /** CSS `ease`. */
+    val Ease = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
+    val EaseIn = CubicBezierEasing(0.42f, 0f, 1f, 1f)
+    val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
+    val InOut = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
+    /** `--out`: fast start, soft landing. */
     val Out = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
-    /** cubic-bezier(.34, 1.56, .64, 1): overshoot. */
+    /** `--spring`: overshoot. */
     val Spring = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
-    /** Ease-out cubic, for counting numbers. */
-    val Count = CubicBezierEasing(0.33f, 1f, 0.68f, 1f)
+    /** One-off curves: rank star, fireworks, oil gauge, oil jug and stream, rising oil. */
+    val Slam = CubicBezierEasing(0.2f, 0.9f, 0.3f, 1.2f)
+    val Burst = CubicBezierEasing(0.15f, 0.7f, 0.3f, 1f)
+    val Gauge = CubicBezierEasing(0.45f, 0f, 0.55f, 1f)
+    val Drop = CubicBezierEasing(0.5f, 0f, 0.75f, 0f)
+    val Pour = CubicBezierEasing(0.3f, 0.1f, 0.35f, 1f)
 }
 
 internal val LocalWrappedFont = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
-internal val LocalReduceMotion = staticCompositionLocalOf { false }
 
 /** True when the user turned animations off in Developer options / Accessibility. */
 @Composable
@@ -104,6 +120,13 @@ internal fun cssLinear(degrees: Float, colors: List<Color>): Brush =
 internal fun Modifier.at(x: Number, y: Number): Modifier = absoluteOffset(x.toFloat().dp, y.toFloat().dp)
 
 /**
+ * A box at an exact place and size, also when it is larger than the canvas.
+ * (`requiredSize` would centre it instead of keeping its top-left corner.)
+ */
+internal fun Modifier.place(x: Float, y: Float, width: Float, height: Float): Modifier =
+    at(x, y).wrapContentSize(Alignment.TopStart, unbounded = true).size(width.dp, height.dp)
+
+/**
  * Text in the brand font. Sizes are design points; the whole canvas scales,
  * so text does not follow the system font size (same as Instagram / Spotify stories).
  * `tracking` is in em, like CSS letter-spacing. `lineHeight` mirrors CSS line-height.
@@ -128,7 +151,7 @@ internal fun WText(
         style = wTextStyle(size, color, weight, tracking, lineHeight, align, drawStyle),
         maxLines = maxLines,
         softWrap = softWrap,
-        overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Visible else TextOverflow.Ellipsis,
+        overflow = if (softWrap && maxLines != Int.MAX_VALUE) TextOverflow.Ellipsis else TextOverflow.Visible,
     )
 }
 
@@ -167,6 +190,21 @@ internal fun wTextStyle(
     drawStyle = drawStyle,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
 )
+
+/**
+ * [size], or smaller when [text] would be wider than [maxWidth] design points.
+ * For numbers that count up, pass the final text so the size does not change.
+ */
+@Composable
+internal fun fittedSize(text: String, size: Float, maxWidth: Float, tracking: Float = 0f): Float {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val style = wTextStyle(size, tracking = tracking)
+    return remember(text, style, density, maxWidth) {
+        val width = measurer.measure(text, style, softWrap = false, maxLines = 1).size.width / density.density
+        if (width > maxWidth) size * maxWidth / width else size
+    }
+}
 
 /** Hollow "outline" type from the design. [widthDp] is in design points. */
 @Composable

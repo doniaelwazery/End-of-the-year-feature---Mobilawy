@@ -14,9 +14,9 @@ import java.io.File
 class WrappedFileProvider : FileProvider()
 
 /**
- * Saving and sharing the Wrapped story image.
+ * Saving and sharing the Wrap-up image.
  *
- * The default flow (used by "Share My Wrapped") is the Android share sheet, which
+ * The default flow (used by "Share My Wrap-up") is the Android share sheet, which
  * lists Instagram, WhatsApp, Facebook, etc. [instagramStoriesIntent] opens the
  * Instagram Story composer directly if the product wants a dedicated button.
  */

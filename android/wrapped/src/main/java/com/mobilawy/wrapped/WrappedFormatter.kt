@@ -25,7 +25,8 @@ internal class WrappedFormatter(
 
     fun month(month: Int): String = months.months.getOrNull(month - 1).orEmpty()
 
-    fun shortMonth(month: Int): String = months.shortMonths.getOrNull(month - 1).orEmpty()
+    /** The year in Arabic digits, for the Arabic wishes: 2027 → ٢٠٢٧. */
+    fun arabicYear(value: Int): String = value.toString().map { '٠' + (it - '0') }.joinToString("")
 
     fun string(@StringRes id: Int, vararg args: Any): String =
         if (args.isEmpty()) resources.getString(id) else resources.getString(id, *args)

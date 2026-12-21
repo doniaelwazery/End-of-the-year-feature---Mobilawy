@@ -1,5 +1,12 @@
 package com.mobilawy.wrapped
 
+import com.mobilawy.wrapped.design.StoryClock
+import com.mobilawy.wrapped.design.StoryTime
+import com.mobilawy.wrapped.design.WEasing
+import com.mobilawy.wrapped.design.at
+import com.mobilawy.wrapped.design.keyframes
+import com.mobilawy.wrapped.player.StoryPlayerState
+import com.mobilawy.wrapped.player.StoryPlayerState.PauseReason
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -20,12 +27,17 @@ class DecodingTest {
         val data = WrappedData.decode(fixture("wrapped_minimal"))
         assertEquals(WrappedData.SampleMinimal, data)
         assertNull(data.oil)
-        assertNull(data.tier?.next)
     }
 
     @Test
     fun unknownFieldsAreIgnored() {
         WrappedData.decode("""{"year":2026,"currency":"EGP","user":{"firstName":"A"},"somethingNew":{"x":1}}""")
+    }
+
+    @Test
+    fun monthlyAverage() {
+        assertEquals(15, WrappedData.Fuel(180).perMonth)
+        assertEquals(0, WrappedData.Fuel(5).perMonth)
     }
 }
 
@@ -35,12 +47,13 @@ class StoryBuilderTest {
     @Test
     fun heavyUserSeesEveryStoryInOrder() {
         assertEquals(WrappedStoryKind.entries.toList(), StoryBuilder.stories(WrappedData.Sample, config))
+        assertEquals(14, WrappedStoryKind.entries.size)
     }
 
     @Test
     fun lightUserOnlySeesStoriesWithData() {
         assertEquals(
-            listOf(WrappedStoryKind.Intro, WrappedStoryKind.Quiz, WrappedStoryKind.Fuel, WrappedStoryKind.Tier, WrappedStoryKind.Summary),
+            listOf(WrappedStoryKind.Intro, WrappedStoryKind.Time, WrappedStoryKind.FuelQuiz, WrappedStoryKind.Fuel, WrappedStoryKind.Summary, WrappedStoryKind.NewYear),
             StoryBuilder.stories(WrappedData.SampleMinimal, config),
         )
     }
@@ -49,82 +62,146 @@ class StoryBuilderTest {
     fun rankHiddenAboveThreshold() {
         val data = WrappedData.Sample.copy(rank = WrappedData.Rank(40))
         assertFalse(WrappedStoryKind.Rank in StoryBuilder.stories(data, config))
+        assertFalse(WrappedStoryKind.Suspense in StoryBuilder.stories(data, config))
         assertTrue(WrappedStoryKind.Rank in StoryBuilder.stories(data, WrappedConfig(rankRevealThreshold = 50)))
     }
 
     @Test
-    fun quizCanBeTurnedOff() {
+    fun quizzesCanBeTurnedOff() {
         val kinds = StoryBuilder.stories(WrappedData.Sample, WrappedConfig(isQuizEnabled = false))
-        assertFalse(WrappedStoryKind.Quiz in kinds)
+        assertFalse(kinds.any { it.isQuiz })
         assertTrue(WrappedStoryKind.Fuel in kinds)
+        assertTrue(WrappedStoryKind.Oil in kinds)
     }
 
     @Test
-    fun newUserStillGetsIntroAndSummary() {
+    fun zeroSectionsAreSkipped() {
+        val data = WrappedData.Sample.copy(
+            oil = WrappedData.Oil(0),
+            odometer = WrappedData.Odometer(0),
+            roadside = WrappedData.Roadside(0),
+            loyalty = WrappedData.Loyalty(pointsEarned = 0, cashback = 0),
+        )
+        val kinds = StoryBuilder.stories(data, config)
+        for (kind in listOf(WrappedStoryKind.OilQuiz, WrappedStoryKind.Oil, WrappedStoryKind.Kilometres, WrappedStoryKind.Roadside, WrappedStoryKind.Loyalty)) {
+            assertFalse(kind.name, kind in kinds)
+        }
+    }
+
+    @Test
+    fun newUserStillGetsIntroSummaryAndWish() {
         val data = WrappedData(year = 2026, currency = "EGP", user = WrappedData.User("New"))
-        assertEquals(listOf(WrappedStoryKind.Intro, WrappedStoryKind.Summary), StoryBuilder.stories(data, config))
+        assertEquals(listOf(WrappedStoryKind.Intro, WrappedStoryKind.Summary, WrappedStoryKind.NewYear), StoryBuilder.stories(data, config))
+    }
+
+    @Test
+    fun shareShowsOnlyOnTheAgreedStories() {
+        assertEquals(
+            listOf(WrappedStoryKind.Car, WrappedStoryKind.Fuel, WrappedStoryKind.Oil, WrappedStoryKind.Kilometres,
+                WrappedStoryKind.Roadside, WrappedStoryKind.Loyalty, WrappedStoryKind.Rank),
+            WrappedStoryKind.entries.filter { it.showsSharePill },
+        )
     }
 }
 
 class QuizBuilderTest {
     @Test
     fun alwaysThreeDistinctPositiveOptionsWithOneCorrect() {
-        for (litres in listOf(1, 2, 7, 12, 25, 85, 99, 100, 640, 1320, 2050, 9999, 15000)) {
-            val options = QuizBuilder.options(WrappedData.Fuel(litres))
-            assertEquals("litres $litres", 3, options.size)
-            assertEquals("litres $litres", 3, options.map { it.litres }.toSet().size)
-            assertTrue("litres $litres", options.all { it.litres > 0 })
-            assertEquals("litres $litres", listOf(litres), options.filter { it.isCorrect }.map { it.litres })
-            assertEquals("litres $litres", options.map { it.litres }.sorted(), options.map { it.litres })
+        for (actual in listOf(1, 2, 3, 4, 7, 12, 25, 48, 85, 99, 100, 180, 640, 1320, 9999)) {
+            val options = QuizBuilder.options(actual, null)
+            assertEquals("$actual", 3, options.map { it.value }.toSet().size)
+            assertTrue("$actual", options.all { it.value > 0 })
+            assertEquals("$actual", listOf(actual), options.filter { it.isCorrect }.map { it.value })
+            assertEquals("$actual", options.map { it.value }.sorted(), options.map { it.value })
         }
     }
 
     @Test
-    fun matchesIosForTheSameInput() {
-        // Same algorithm on both platforms, so QA sees the same answers.
-        assertEquals(listOf(1320, 2050, 2900), QuizBuilder.options(WrappedData.Fuel(1320)).map { it.litres })
-    }
-
-    @Test
     fun backendOptionsUsedWhenValid() {
-        assertEquals(listOf(300, 500, 900), QuizBuilder.options(WrappedData.Fuel(500, quizOptions = listOf(300, 500, 900))).map { it.litres })
+        assertEquals(listOf(120, 180, 200), QuizBuilder.options(180, listOf(120, 180, 200)).map { it.value })
+    }
+
+    @Test
+    fun invalidBackendOptionsFallBack() {
+        assertTrue(QuizBuilder.options(180, listOf(120, 200, 220)).any { it.value == 180 && it.isCorrect })
+        assertEquals(3, QuizBuilder.options(180, listOf(180, 200)).size)
     }
 }
 
-class TierProgressTest {
+class MotionTest {
     @Test
-    fun progressTowardsNextTier() {
-        val state = TierProgress(WrappedData.Sample.tier!!)
-        assertEquals(TierProgress.Mode.Progress(25), state.mode)
-        assertEquals(0.75f, state.fraction, 0.001f)
+    fun curvesStartAndEndExactly() {
+        for (ease in listOf(WEasing.Linear, WEasing.Ease, WEasing.Out, WEasing.Spring, WEasing.InOut)) {
+            assertEquals(0f, ease.at(0f), 0f)
+            assertEquals(1f, ease.at(1f), 0f)
+        }
+        assertTrue("The spring overshoots", WEasing.Spring.at(0.6f) > 1f)
     }
 
     @Test
-    fun topTier() {
-        assertEquals(TierProgress.Mode.TopTier, TierProgress(WrappedData.SampleMinimal.tier!!).mode)
+    fun keyframesHitTheirStops() {
+        val stops = arrayOf(0f to -180f, 0.7f to -44f, 0.85f to -55f, 1f to -52f)
+        for ((at, value) in stops) assertEquals(value, keyframes(at, WEasing.Out, *stops), 0.01f)
     }
 
     @Test
-    fun missingNumbersDoNotInventProgress() {
-        val tier = WrappedData.Tier(WrappedData.TierLevel("gold", "Gold"), WrappedData.TierLevel("platinum", "Platinum"))
-        assertEquals(TierProgress.Mode.Unknown, TierProgress(tier).mode)
-        assertFalse(TierProgress(tier).showsBar)
+    fun storyTime() {
+        val time = StoryTime(2f, isStill = false)
+        assertEquals(0.25f, time.progress(1f, 4f), 0.0001f)
+        assertNull(time.phase(3f, 1f))
+        assertEquals(0.5f, time.phase(0.5f, 1f)!!, 0.0001f)
+        assertEquals("Reduce motion shows the final state", 1f, StoryClock(isStill = true).now.progress(5f, 1f), 0f)
     }
 }
 
-class OfferFanTest {
+class StoryPlayerTest {
+    private val events = mutableListOf<WrappedEvent>()
+    private fun player(vararg kinds: WrappedStoryKind) = StoryPlayerState(kinds.toList()) { events += it }.also { it.start() }
+
     @Test
-    fun favoriteIsMostUsedAndDrawnLast() {
-        val fan = OfferFan(WrappedData.Sample.offers!!.top)
-        assertEquals("Car wash", fan.favorite?.title)
-        assertEquals("Car wash", fan.tickets.last().offer.title)
-        assertTrue(fan.tickets.last().isFavorite)
-        assertEquals(listOf(-13f, 0f, 13f), fan.tickets.map { it.rotation })
+    fun navigationClampsAndEmitsEvents() {
+        val player = player(WrappedStoryKind.Intro, WrappedStoryKind.Fuel, WrappedStoryKind.Summary)
+        player.previous()
+        assertEquals(0, player.index)
+        repeat(3) { player.next() }
+        assertEquals(WrappedStoryKind.Summary, player.current)
+        assertEquals(WrappedEvent.Opened(3), events.first())
+        assertTrue(WrappedEvent.Completed in events)
     }
 
     @Test
-    fun atMostThreeTickets() {
-        val offers = (1..6).map { WrappedData.Offer("O$it", "$it%", it) }
-        assertEquals(3, OfferFan(offers).tickets.size)
+    fun movesOnWhenTheTimeIsUp() {
+        val player = player(WrappedStoryKind.Intro, WrappedStoryKind.Summary)
+        player.tick(6f)
+        assertEquals(WrappedStoryKind.Intro, player.current)
+        player.tick(0.6f)
+        assertEquals(WrappedStoryKind.Summary, player.current)
+    }
+
+    @Test
+    fun pauseFreezesProgressAndAnimations() {
+        val player = player(WrappedStoryKind.Intro, WrappedStoryKind.Summary)
+        player.tick(1f)
+        player.pause(PauseReason.Hold)
+        player.tick(3f)
+        assertEquals(1f, player.clock.seconds, 0.0001f)
+        player.pause(PauseReason.Sharing)
+        player.resume(PauseReason.Hold)
+        assertTrue("Still paused while the share sheet is open", player.isPaused)
+        player.resume(PauseReason.Sharing)
+        assertFalse(player.isPaused)
+    }
+
+    @Test
+    fun quizWaitsForAnAnswerThenMovesOn() {
+        val player = player(WrappedStoryKind.FuelQuiz, WrappedStoryKind.Summary)
+        player.tick(60f)
+        assertEquals(WrappedStoryKind.FuelQuiz, player.current)
+        assertEquals(1f, player.progress, 0f)
+        player.advance(2.2f)
+        player.tick(2f)
+        assertEquals(WrappedStoryKind.FuelQuiz, player.current)
+        player.tick(0.3f)
+        assertEquals(WrappedStoryKind.Summary, player.current)
     }
 }

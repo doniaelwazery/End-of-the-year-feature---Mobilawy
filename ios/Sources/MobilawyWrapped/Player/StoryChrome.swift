@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Progress bars, logo, "Wrapped 2026" tag and close button on top of every story.
+/// Progress bars, logo, "Your 2026 Wrap-up" tag and close button on top of every story.
 struct StoryChrome: View {
     @ObservedObject var player: StoryPlayer
     let year: String
@@ -23,7 +23,7 @@ struct StoryChrome: View {
 
             HStack(spacing: 8) {
                 WrappedLogo(style: player.current.usesDarkInk ? .blue : .white, height: 24)
-                Text(L10n.format("wrapped.tag", year))
+                Text(L10n.format("tag", year))
                     .wFont(10, lineHeight: 14)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)

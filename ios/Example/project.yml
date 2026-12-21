@@ -25,6 +25,6 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "This lets you save your Wrapped story image to your Photos library."
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "This lets you save your Wrap-up image to your Photos library."
         CODE_SIGNING_ALLOWED: NO
         SWIFT_VERSION: "5.0"

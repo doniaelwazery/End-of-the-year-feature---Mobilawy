@@ -34,12 +34,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mobilawy.wrapped.WrappedBanner
 import com.mobilawy.wrapped.WrappedConfig
+import com.mobilawy.wrapped.WrappedCover
 import com.mobilawy.wrapped.WrappedData
-import com.mobilawy.wrapped.WrappedScreen
+import com.mobilawy.wrapped.WrappedEvent
 
 /**
  * Demo host app. Shows how the real Mobilawy app should wire the feature:
- * a banner on Home that opens [WrappedScreen] full screen with the user's data.
+ * a banner on Home that opens the Wrap-up with the user's data.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,19 +54,23 @@ class MainActivity : ComponentActivity() {
 private fun SampleApp() {
     val context = LocalContext.current
     var sampleFile by rememberSaveable { mutableStateOf("wrapped_full.json") }
-    var showWrapped by rememberSaveable { mutableStateOf(false) }
+    var showWrapUp by rememberSaveable { mutableStateOf(false) }
+    // The real app should store this per user (e.g. DataStore), so the banner stays small.
+    var isAnswered by rememberSaveable { mutableStateOf(false) }
 
     // In the real app: fetch from the API, then WrappedData.decode(json).
     val data = remember(sampleFile) {
         WrappedData.decode(context.assets.open(sampleFile).bufferedReader().use { it.readText() })
     }
     val config = remember {
-        WrappedConfig(onEvent = { Log.d("Wrapped", it.toString()) })
+        WrappedConfig(onEvent = {
+            // Forward to your analytics SDK here.
+            Log.d("Wrap-up", it.toString())
+            if (it is WrappedEvent.QuizAnswered) isAnswered = true
+        })
     }
 
-    if (showWrapped) {
-        WrappedScreen(data = data, config = config, onClose = { showWrapped = false })
-    } else {
+    Box(Modifier.fillMaxSize()) {
         Column(
             Modifier
                 .fillMaxSize()
@@ -79,12 +84,14 @@ private fun SampleApp() {
                 SampleChip("Heavy user", sampleFile == "wrapped_full.json") { sampleFile = "wrapped_full.json" }
                 SampleChip("Light user", sampleFile == "wrapped_minimal.json") { sampleFile = "wrapped_minimal.json" }
             }
-            WrappedBanner(year = data.year, onClick = { showWrapped = true })
+            WrappedBanner(data = data, onClick = { showWrapUp = true }, isAnswered = isAnswered, config = config)
+            if (isAnswered) SampleChip("Reset the quiz state", false) { isAnswered = false }
             BasicText(
                 "This screen stands in for Mobilawy Home. Pick a sample user, then tap the banner.",
                 style = TextStyle(fontSize = 13.sp, color = Color(0xFF5B6475)),
             )
         }
+        WrappedCover(isPresented = showWrapUp, data = data, onClose = { showWrapUp = false }, config = config)
     }
 }
 

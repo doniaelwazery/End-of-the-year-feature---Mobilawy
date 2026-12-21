@@ -8,23 +8,22 @@ struct IntroStory: View {
         StoryCanvas {
             cssLinear(160, [WColor.electric, WColor.blue, WColor.violet])
         } content: {
-            Appear(animation: .wOut(1)) { on in
-                VStack(spacing: 0) {
-                    row(L10n.format("marquee.wrapped", ctx.year), duration: 16, reversed: false, outline: nil)
-                    row(L10n.string("marquee.fullTank"), duration: 12, reversed: true, outline: WColor.yellow)
-                    row(L10n.string("marquee.brand"), duration: 18, reversed: false, outline: nil)
-                    row(L10n.string("marquee.onTheRoad"), duration: 14, reversed: true, outline: WColor.white)
-                }
-                .frame(width: 595, height: 304, alignment: .topLeading)
-                .scaleEffect(on ? 1 : 1.4)
-                .opacity(on ? 1 : 0)
-                .rotationEffect(.degrees(-9))
+            VStack(spacing: 0) {
+                row(L10n.format("marquee.wrapUp", ctx.year), duration: 16, reversed: false, outline: nil)
+                row(L10n.string("marquee.fullTank"), duration: 12, reversed: true, outline: WColor.yellow)
+                row(L10n.string("marquee.brand"), duration: 18, reversed: false, outline: nil)
+                row(L10n.string("marquee.onTheRoad"), duration: 14, reversed: true, outline: WColor.white)
+            }
+            .frame(width: 595, height: 304, alignment: .topLeading)
+            .posed { time in
+                let v = Ease.out(time.progress(0, 1))
+                return Pose(scale: 1.4 - 0.4 * v, rotation: -9, opacity: v)
             }
             .at(-110, 108)
 
-            Sticker(kind: .drop).frame(width: 64, height: 64).sticker(0.6, rotation: -14).at(22, 404)
-            Sticker(kind: .coin).frame(width: 58, height: 58).sticker(0.75, rotation: 12).at(294, 408)
-            Sticker(kind: .ticket, color: WColor.red).frame(width: 80, height: 80).sticker(0.9, rotation: -8).at(270, 110)
+            sticker(.drop, size: 64, delay: 0.6, rotation: -14).at(22, 404)
+            sticker(.mark, size: 62, delay: 0.75, rotation: 0).at(299, 402)
+            sticker(.ticket, size: 80, delay: 0.9, rotation: -8).at(270, 110)
 
             VStack(alignment: .leading, spacing: 10) {
                 Text(L10n.format("intro.title", ctx.data.user.firstName, ctx.year))
@@ -45,12 +44,19 @@ struct IntroStory: View {
                     .foregroundColor(WColor.blue)
                     .frame(width: 327, height: 52)
                     .background(Capsule().fill(Color.white))
-                    .shadow(color: .black.opacity(0.35), radius: 12, y: 10)
+                    .shadow(color: .black.opacity(0.35), radius: 10, y: 8)
             }
             .buttonStyle(PressableButtonStyle())
             .rise(1)
             .at(24, 690)
         }
+    }
+
+    private func sticker(_ kind: StickerKind, size: CGFloat, delay: Double, rotation: Double) -> some View {
+        Sticker(kind: kind)
+            .frame(width: size, height: size)
+            .shadow(color: .black.opacity(0.25), radius: 6, y: 8)
+            .sticker(delay, rotation: rotation)
     }
 
     private func row(_ word: String, duration: Double, reversed: Bool, outline: Color?) -> some View {

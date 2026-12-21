@@ -1,49 +1,53 @@
 import Foundation
 
-/// Everything one user's Wrapped needs. Decoded from the backend response
+/// Everything one user's Wrap-up needs. Decoded from the backend response
 /// (see `docs/DATA_CONTRACT.md`). Every section except `user` is optional:
-/// when a section is missing or empty, its story is skipped.
+/// when a section is missing or zero, its story is skipped.
 public struct WrappedData: Codable, Equatable, Sendable {
     public var schemaVersion: Int?
     public var year: Int
-    /// ISO currency label shown next to money values, e.g. "EGP".
+    /// Currency label shown next to money values, e.g. "EGP".
     public var currency: String
     public var user: User
+    public var car: Car?
     public var fuel: Fuel?
     public var oil: Oil?
-    public var services: Services?
+    public var odometer: Odometer?
+    public var roadside: Roadside?
     public var loyalty: Loyalty?
-    public var tier: Tier?
-    public var offers: Offers?
     public var rank: Rank?
-    /// Deep link attached to the shared image (opens the app on the Wrapped).
+    /// New year wishes. One is picked at random. Leave out to use the built-in ones.
+    public var wishes: [Wish]?
+    /// Deep link attached to the shared image (opens the app on the Wrap-up).
     public var shareLink: URL?
 
     public init(
-        schemaVersion: Int? = 1,
+        schemaVersion: Int? = 2,
         year: Int,
         currency: String,
         user: User,
+        car: Car? = nil,
         fuel: Fuel? = nil,
         oil: Oil? = nil,
-        services: Services? = nil,
+        odometer: Odometer? = nil,
+        roadside: Roadside? = nil,
         loyalty: Loyalty? = nil,
-        tier: Tier? = nil,
-        offers: Offers? = nil,
         rank: Rank? = nil,
+        wishes: [Wish]? = nil,
         shareLink: URL? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.year = year
         self.currency = currency
         self.user = user
+        self.car = car
         self.fuel = fuel
         self.oil = oil
-        self.services = services
+        self.odometer = odometer
+        self.roadside = roadside
         self.loyalty = loyalty
-        self.tier = tier
-        self.offers = offers
         self.rank = rank
+        self.wishes = wishes
         self.shareLink = shareLink
     }
 
@@ -54,74 +58,101 @@ public struct WrappedData: Codable, Equatable, Sendable {
 }
 
 public extension WrappedData {
-    struct User: Codable, Equatable, Sendable {
-        /// Used in headlines: "Karim, your 2026 on Mobilawy is wrapped."
-        public var firstName: String
-        /// Printed on the membership card, e.g. "KARIM A.". Falls back to `firstName`.
-        public var cardName: String?
+    struct MemberSince: Codable, Equatable, Sendable {
+        public var year: Int
+        /// 1 = January … 12 = December.
+        public var month: Int
 
-        public init(firstName: String, cardName: String? = nil) {
-            self.firstName = firstName
-            self.cardName = cardName
+        public init(year: Int, month: Int) {
+            self.year = year
+            self.month = month
         }
     }
 
-    struct RoadTrip: Codable, Equatable, Sendable {
-        public var count: Int
-        public var from: String
-        public var to: String
+    struct User: Codable, Equatable, Sendable {
+        /// Used in headlines: "Karim, your 2026 Wrap-up is here."
+        public var firstName: String
+        /// When the user joined Mobilawy. Same year as the Wrap-up shows "You joined this year".
+        public var memberSince: MemberSince?
 
-        public init(count: Int, from: String, to: String) {
-            self.count = count
-            self.from = from
-            self.to = to
+        public init(firstName: String, memberSince: MemberSince? = nil) {
+            self.firstName = firstName
+            self.memberSince = memberSince
         }
+    }
+
+    struct Car: Codable, Equatable, Sendable {
+        public var make: String
+        public var model: String
+        /// Model year.
+        public var year: Int?
+        public var isPrimary: Bool?
+        /// Cars in the user's garage.
+        public var garageCount: Int?
+        /// People who share this car.
+        public var driverCount: Int?
+        /// First letters for the driver circles. Up to 3 are drawn.
+        public var driverInitials: [String]?
+
+        public init(make: String, model: String, year: Int? = nil, isPrimary: Bool? = nil, garageCount: Int? = nil,
+                    driverCount: Int? = nil, driverInitials: [String]? = nil) {
+            self.make = make
+            self.model = model
+            self.year = year
+            self.isPrimary = isPrimary
+            self.garageCount = garageCount
+            self.driverCount = driverCount
+            self.driverInitials = driverInitials
+        }
+
+        /// "Changan Benni"
+        var name: String { "\(make) \(model)" }
     }
 
     struct Fuel: Codable, Equatable, Sendable {
-        /// Whole litres pumped in the year.
-        public var litres: Int
-        public var fillUps: Int?
-        public var favoriteGrade: String?
+        /// Number of fill-ups with `grade` in the year.
+        public var fills: Int
+        /// e.g. "Super 95".
+        public var grade: String?
         /// 1 = January … 12 = December.
         public var peakMonth: Int?
-        public var roadTrip: RoadTrip?
-        /// Optional quiz answers chosen by the backend. Must contain `litres`.
-        /// When missing, the app generates two believable wrong answers.
+        /// Optional quiz answers chosen by the backend: 3 different numbers, one of them `fills`.
         public var quizOptions: [Int]?
 
-        public init(litres: Int, fillUps: Int? = nil, favoriteGrade: String? = nil, peakMonth: Int? = nil,
-                    roadTrip: RoadTrip? = nil, quizOptions: [Int]? = nil) {
-            self.litres = litres
-            self.fillUps = fillUps
-            self.favoriteGrade = favoriteGrade
+        public init(fills: Int, grade: String? = nil, peakMonth: Int? = nil, quizOptions: [Int]? = nil) {
+            self.fills = fills
+            self.grade = grade
             self.peakMonth = peakMonth
-            self.roadTrip = roadTrip
             self.quizOptions = quizOptions
         }
+
+        /// Rounded average, 0 when it is less than one every two months.
+        var perMonth: Int { Int((Double(fills) / 12).rounded()) }
     }
 
     struct Oil: Codable, Equatable, Sendable {
         public var changes: Int
-        public var product: String?
-        public var viscosity: String?
-        public var litres: Int?
-        public var avgKmBetweenChanges: Int?
-        /// Months (1–12) of each oil change, drawn on the timeline.
-        public var months: [Int]?
+        public var pointsEarned: Int?
+        /// Optional quiz answers chosen by the backend: 3 different numbers, one of them `changes`.
+        public var quizOptions: [Int]?
 
-        public init(changes: Int, product: String? = nil, viscosity: String? = nil, litres: Int? = nil,
-                    avgKmBetweenChanges: Int? = nil, months: [Int]? = nil) {
+        public init(changes: Int, pointsEarned: Int? = nil, quizOptions: [Int]? = nil) {
             self.changes = changes
-            self.product = product
-            self.viscosity = viscosity
-            self.litres = litres
-            self.avgKmBetweenChanges = avgKmBetweenChanges
-            self.months = months
+            self.pointsEarned = pointsEarned
+            self.quizOptions = quizOptions
         }
     }
 
-    struct Service: Codable, Equatable, Sendable {
+    struct Odometer: Codable, Equatable, Sendable {
+        /// The latest reading the user logged, not the distance driven this year.
+        public var km: Int
+
+        public init(km: Int) {
+            self.km = km
+        }
+    }
+
+    struct ServiceCount: Codable, Equatable, Sendable {
         public var name: String
         public var count: Int
 
@@ -131,16 +162,15 @@ public extension WrappedData {
         }
     }
 
-    struct Services: Codable, Equatable, Sendable {
-        public var visits: Int
-        /// Total spent on services, in `currency`.
-        public var spent: Int?
-        /// Ranked most used first. Up to 4 are shown.
-        public var top: [Service]
+    struct Roadside: Codable, Equatable, Sendable {
+        public var requests: Int
+        public var completed: Int?
+        /// Most requested first. The first is on the card, the second on a chip.
+        public var top: [ServiceCount]?
 
-        public init(visits: Int, spent: Int? = nil, top: [Service]) {
-            self.visits = visits
-            self.spent = spent
+        public init(requests: Int, completed: Int? = nil, top: [ServiceCount]? = nil) {
+            self.requests = requests
+            self.completed = completed
             self.top = top
         }
     }
@@ -148,70 +178,13 @@ public extension WrappedData {
     struct Loyalty: Codable, Equatable, Sendable {
         public var pointsEarned: Int
         public var pointsRedeemed: Int?
-        public var coins: Int
-        /// Money returned to the wallet, in `currency`.
+        /// Money returned to the wallet, in `currency`. Never on the shared image.
         public var cashback: Int
 
-        public init(pointsEarned: Int, pointsRedeemed: Int? = nil, coins: Int, cashback: Int) {
+        public init(pointsEarned: Int, pointsRedeemed: Int? = nil, cashback: Int) {
             self.pointsEarned = pointsEarned
             self.pointsRedeemed = pointsRedeemed
-            self.coins = coins
             self.cashback = cashback
-        }
-    }
-
-    struct TierLevel: Codable, Equatable, Sendable {
-        /// Stable id that picks the card colours: bronze, silver, gold, platinum.
-        public var code: String
-        /// Display name, already localised by the backend.
-        public var name: String
-
-        public init(code: String, name: String) {
-            self.code = code
-            self.name = name
-        }
-    }
-
-    struct Tier: Codable, Equatable, Sendable {
-        public var current: TierLevel
-        /// `nil` when the user is already on the top tier.
-        public var next: TierLevel?
-        /// Fill-ups counted towards `next`.
-        public var progress: Int?
-        /// Fill-ups needed to reach `next`.
-        public var target: Int?
-
-        public init(current: TierLevel, next: TierLevel? = nil, progress: Int? = nil, target: Int? = nil) {
-            self.current = current
-            self.next = next
-            self.progress = progress
-            self.target = target
-        }
-    }
-
-    struct Offer: Codable, Equatable, Sendable {
-        public var title: String
-        /// Short label printed big on the ticket: "50%", "FREE".
-        public var badge: String
-        public var uses: Int
-
-        public init(title: String, badge: String, uses: Int) {
-            self.title = title
-            self.badge = badge
-            self.uses = uses
-        }
-    }
-
-    struct Offers: Codable, Equatable, Sendable {
-        public var redeemed: Int
-        public var saved: Int?
-        /// Up to 3 are shown. The one with the most uses is the "fave".
-        public var top: [Offer]
-
-        public init(redeemed: Int, saved: Int? = nil, top: [Offer] = []) {
-            self.redeemed = redeemed
-            self.saved = saved
-            self.top = top
         }
     }
 
@@ -222,6 +195,16 @@ public extension WrappedData {
 
         public init(topPercent: Int) {
             self.topPercent = topPercent
+        }
+    }
+
+    struct Wish: Codable, Equatable, Sendable {
+        public var en: String
+        public var ar: String?
+
+        public init(en: String, ar: String? = nil) {
+            self.en = en
+            self.ar = ar
         }
     }
 }

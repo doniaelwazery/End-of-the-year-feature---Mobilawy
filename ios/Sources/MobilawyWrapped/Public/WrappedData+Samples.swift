@@ -1,42 +1,33 @@
 import Foundation
 
 public extension WrappedData {
-    /// A heavy user who has every story. Same data as `shared/samples/wrapped_full.json`.
+    /// A user who has every story. Same data as `shared/samples/wrapped_full.json`.
     /// Use for SwiftUI previews and QA; never ship it to real users.
     static let sample = WrappedData(
         year: 2026,
         currency: "EGP",
-        user: User(firstName: "Karim", cardName: "KARIM A."),
-        fuel: Fuel(litres: 1320, fillUps: 48, favoriteGrade: "Mobil 92", peakMonth: 8,
-                   roadTrip: RoadTrip(count: 6, from: "Cairo", to: "Aswan")),
-        oil: Oil(changes: 3, product: "Mobil Super 3000", viscosity: "5W-30", litres: 12,
-                 avgKmBetweenChanges: 5100, months: [2, 6, 10]),
-        services: Services(visits: 7, spent: 4350, top: [
-            Service(name: "Oil change", count: 3),
-            Service(name: "Car wash", count: 2),
-            Service(name: "Tyre repair", count: 1),
-            Service(name: "Battery check", count: 1)
+        user: User(firstName: "Karim", memberSince: MemberSince(year: 2023, month: 3)),
+        car: Car(make: "Changan", model: "Benni", year: 2018, isPrimary: true, garageCount: 2,
+                 driverCount: 3, driverInitials: ["K", "S", "O"]),
+        fuel: Fuel(fills: 180, grade: "Super 95", peakMonth: 8, quizOptions: [120, 180, 200]),
+        oil: Oil(changes: 3, pointsEarned: 1350, quizOptions: [2, 3, 5]),
+        odometer: Odometer(km: 86420),
+        roadside: Roadside(requests: 2, completed: 2, top: [
+            ServiceCount(name: "Battery boost", count: 1),
+            ServiceCount(name: "Towing", count: 1)
         ]),
-        loyalty: Loyalty(pointsEarned: 12450, pointsRedeemed: 9200, coins: 860, cashback: 1800),
-        tier: Tier(current: TierLevel(code: "gold", name: "Gold"),
-                   next: TierLevel(code: "platinum", name: "Platinum"), progress: 75, target: 100),
-        offers: Offers(redeemed: 9, saved: 640, top: [
-            Offer(title: "Car wash", badge: "50%", uses: 4),
-            Offer(title: "Coffee", badge: "FREE", uses: 3),
-            Offer(title: "Oil change", badge: "20%", uses: 2)
-        ]),
+        loyalty: Loyalty(pointsEarned: 12450, pointsRedeemed: 9200, cashback: 1800),
         rank: Rank(topPercent: 5),
         shareLink: URL(string: "https://mobilawy.com/wrapped")
     )
 
-    /// A light user: a little fuel, already Platinum, rank too low to brag about.
+    /// A light user who joined this year: a few fill-ups, rank too low to show.
     /// Same data as `shared/samples/wrapped_minimal.json`.
     static let sampleMinimal = WrappedData(
         year: 2026,
         currency: "EGP",
-        user: User(firstName: "Salma"),
-        fuel: Fuel(litres: 85, fillUps: 3),
-        tier: Tier(current: TierLevel(code: "platinum", name: "Platinum")),
+        user: User(firstName: "Salma", memberSince: MemberSince(year: 2026, month: 5)),
+        fuel: Fuel(fills: 7),
         rank: Rank(topPercent: 62)
     )
 }

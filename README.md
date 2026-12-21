@@ -1,6 +1,6 @@
-# Mobilawy Wrapped 2026
+# Mobilawy · Your 2026 Wrap-up
 
-The year-end "Wrapped" for Mobilawy users: a set of full-screen stories, like Instagram stories, that replay each user's year (fuel, oil changes, services, loyalty points, tier, offers, rank). It ends with a summary card the user can share.
+The year-end recap for Mobilawy users: a set of full-screen stories, like Instagram stories, that replay each user's year (time on Mobilawy, car, fuel, oil changes, odometer, roadside help, loyalty, rank). It ends with a summary the user can share and a new year wish.
 
 This repo has two native versions of the same feature:
 
@@ -9,49 +9,66 @@ This repo has two native versions of the same feature:
 | iOS | [`ios/`](ios/README.md) | Swift Package, SwiftUI | iOS 16 |
 | Android | [`android/`](android/README.md) | Library module, Jetpack Compose | Android 7.0 (API 24) |
 
-Both versions follow the approved design: **Proposal C "Wrapped"**, drawn on a 375 × 812 canvas.
+Both follow the approved prototype: same 14 stories, copy, layout (375 × 812 canvas) and motion.
+
+> The product name is "Your 2026 Wrap-up". Code names still start with `Wrapped` (`WrappedData`, `WrappedView`…). Users never see them.
 
 ## How it works
 
 1. The app gets the user's yearly data from the backend as JSON. See the format in [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md).
-2. The app decodes it (`WrappedData.decode(...)`) and shows `WrappedView` (iOS) or `WrappedScreen` (Android).
-3. **Every number and name comes from that data.** If a section is missing or zero, its story is skipped. A new user with no activity still gets a short intro and summary.
+2. It decodes it (`WrappedData.decode(...)`) and shows `WrappedBanner` on Home. A tap opens the stories: the blue card grows until it fills the screen.
+3. **Every number and name comes from that data.** If a section is missing or zero, its story is skipped. A new user with no activity still gets the intro, summary and wish.
 
 ```
-┌──────── Mobilawy app ────────┐       ┌──── this repo ────┐
-│ GET /wrapped/2026 → JSON      │  ──►  │ WrappedData       │
-│ Home: WrappedBanner (tap)     │  ──►  │ WrappedView/Screen│ ──► share image (1080×1920)
-│ Analytics: onEvent callback   │  ◄──  │ WrappedEvent      │
-└──────────────────────────────┘       └───────────────────┘
+┌──────── Mobilawy app ────────┐       ┌───── this repo ─────┐
+│ GET /wrapped/2026 → JSON      │  ──►  │ WrappedData         │
+│ Home: banner (tap)            │  ──►  │ stories + summary   │ ──► share image (1080×1920)
+│ Analytics: onEvent            │  ◄──  │ WrappedEvent        │
+└──────────────────────────────┘       └─────────────────────┘
 ```
 
 ## Stories
 
-| # | Story | Shown when |
-|---|---|---|
-| 1 | Intro | always |
-| 2 | Quiz: guess your litres | `fuel.litres > 0` and the quiz is enabled |
-| 3 | Fuel | `fuel.litres > 0` |
-| 4 | Oil changes | `oil.changes > 0` |
-| 5 | Maintenance | `services.visits > 0` and at least one service in `top` |
-| 6 | Loyalty | any of points, coins or cashback > 0 |
-| 7 | Tier | `tier` present |
-| 8 | Offers | `offers.redeemed > 0` |
-| 9–10 | Suspense, then Rank "Top X%" | `rank.topPercent` from 1 to `rankRevealThreshold` (default 25) |
-| 11 | Summary + share | always |
+| # | Story | Shown when | Moves on after | Share |
+|---|---|---|---|---|
+| 1 | Intro | always | 6.5 s | |
+| 2 | Time on Mobilawy (or "You joined this year") | `user.memberSince` | 7 s | |
+| 3 | Your car | `car` | 7.5 s | ✓ |
+| 4 | Quiz: guess your fills | `fuel.fills > 0` | 2.2 s after the answer | |
+| 5 | Fuel | `fuel.fills > 0` | 7 s | ✓ |
+| 6 | Quiz: guess your oil changes | `oil.changes > 0` | 2.2 s after the answer | |
+| 7 | Oil | `oil.changes > 0` | 6.8 s | ✓ |
+| 8 | Odometer reading | `odometer.km > 0` | 7.5 s | ✓ |
+| 9 | Roadside assistance | `roadside.requests > 0` | 7.5 s | ✓ |
+| 10 | Loyalty | points or cashback > 0 | 7.5 s | ✓ |
+| 11 | Suspense | same as 12 | 4.2 s | |
+| 12 | Top X% | `rank.topPercent` from 1 to `rankRevealThreshold` (default 25) | 7 s | ✓ |
+| 13 | Summary | always | waits | button |
+| 14 | Happy new year + wish | always | waits | button |
 
-**Controls:** tap the right side for the next story, tap the left side to go back, hold to pause, swipe down (or press Back on Android) to close. The player also pauses when the app goes to the background or the share sheet opens. With Reduce Motion on, the big animations are turned off.
+**Controls:** tap the right side for the next story, tap the left side to go back, hold to pause, swipe down (or press Back on Android) to close. Pausing freezes every animation, not only the timer. It also pauses when the app goes to the background or the share sheet opens. With Reduce Motion on, stories show their final state.
+
+**Quizzes** are just for fun: they reveal the right answer and give no coins or rewards.
+
+**Sharing** always uses the device share sheet and the same image: the summary. It never contains money amounts.
+
+## Motion
+
+Every animation is a function of one story clock, with the same delays, durations and cubic-bezier curves as the prototype's CSS. To change a timing, look for the same numbers in the story file on each platform:
+
+- iOS: `ios/Sources/MobilawyWrapped/Design/Motion.swift` (`posed`, `rise`, `pop`, `keyframes`)
+- Android: `android/wrapped/.../design/Motion.kt` (same names)
 
 ## Repo layout
 
 ```
 shared/samples/   Sample JSON users: heavy user (all stories) and light user
+shared/art/       Car, jug, tow truck… as SVG, the source of both platforms' drawings
 shared/brand/     Logo SVGs, the source of both platforms' logo assets
-scripts/          Generators: plurals (iOS stringsdict + Android plurals.xml), logos
+scripts/          gen_copy.py (all text), gen_art.py (drawings), logos
 docs/             Data contract
 ios/              Swift Package + Example app (XcodeGen)
 android/          :wrapped library + :sample app
-.github/          CI: builds and tests both platforms on every push
 ```
 
 ## Fonts (important)
@@ -65,18 +82,19 @@ Without the font, the system font is used and everything still works.
 
 ## Copy and localization
 
-All text is in string resources: `ios/.../en.lproj/Localizable.strings` and `android/wrapped/src/main/res/values/strings.xml`. Both use the same keys. `**double asterisks**` mark highlighted words.
+All text is defined once in `scripts/gen_copy.py`. Edit it there and run `python3 scripts/gen_copy.py`: it writes the iOS `.strings` / `.stringsdict` and the Android `strings.xml` / `plurals.xml`. `**double asterisks**` mark highlighted words.
 
-Plurals are defined once in `scripts/gen_plurals.py`. Run `python3 scripts/gen_plurals.py` after editing them to regenerate both platforms.
+To add Arabic, add an `ar.lproj` / `values-ar` translation. Numbers and months already follow the user's locale. The layout is not mirrored.
 
-To add Arabic, add an `ar.lproj` / `values-ar` translation. Numbers and months are already formatted by the user's locale.
+Drawings work the same way: edit `shared/art/*.svg`, then run `python3 scripts/gen_art.py`.
 
 ## Before release: checklist for the team
 
+- [ ] Build and run both apps on real devices next to the prototype
 - [ ] Backend endpoint returning the [data contract](docs/DATA_CONTRACT.md)
 - [ ] EMprint font added in the app and passed in
+- [ ] Remember per user that a quiz was answered, so the banner stays small
 - [ ] Final copy reviewed (and Arabic translation if needed)
 - [ ] `shareLink` points to a real landing page / deep link
 - [ ] Analytics events mapped (`onEvent`)
-- [ ] Optional: Instagram Stories direct share (needs a Meta App ID; see the platform READMEs)
 - [ ] Banner on Home shown only during the campaign window (controlled by the app or a remote flag)

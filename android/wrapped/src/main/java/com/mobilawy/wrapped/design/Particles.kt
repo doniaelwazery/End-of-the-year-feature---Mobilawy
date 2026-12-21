@@ -4,100 +4,157 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import kotlin.math.pow
 import kotlin.random.Random
 
-/** Confetti burst from the bottom centre (rank reveal). Physics from the prototype. */
-@Composable
-internal fun Confetti(modifier: Modifier, delaySeconds: Float = 0.7f) {
-    if (LocalReduceMotion.current) return
-    val clock = rememberClock()
-    val pieces = remember {
-        val colors = listOf(WColor.Red, WColor.Blue, WColor.Yellow, WColor.Orange, WColor.Green, WColor.White, WColor.Electric)
-        List(140) {
-            ConfettiPiece(
-                vx = Random.nextFloat() * 780f - 390f,
-                vy = -(420f + Random.nextFloat() * 480f),
-                w = 4f + Random.nextFloat() * 5f,
-                h = 2.5f + Random.nextFloat() * 3f,
-                rotation = Random.nextFloat() * 6f,
-                spin = Random.nextFloat() * 24f - 12f,
-                color = colors.random(),
-            )
-        }
-    }
-    Canvas(modifier) {
-        val t = clock.seconds - delaySeconds
-        if (t <= 0f) return@Canvas
-        val unit = size.width / DesignSize.WIDTH
-        val origin = Offset(size.width / 2f, size.height * 0.94f)
-        val gravity = 900f
-        for (p in pieces) {
-            val x = origin.x + p.vx * t * unit
-            val y = origin.y + (p.vy * t + 0.5f * gravity * t * t) * unit
-            if (y > size.height + 40f) continue
-            translate(x, y) {
-                rotate(Math.toDegrees((p.rotation + p.spin * t).toDouble()).toFloat(), pivot = Offset.Zero) {
-                    drawRect(p.color, topLeft = Offset(-p.w * unit / 2, -p.h * unit / 2), size = Size(p.w * unit, p.h * unit))
-                }
-            }
-        }
-    }
-}
-
 private class ConfettiPiece(
-    val vx: Float, val vy: Float, val w: Float, val h: Float,
-    val rotation: Float, val spin: Float, val color: Color,
+    /** Points per 1/60 s. */
+    val vx: Float,
+    val vy: Float,
+    val size: Size,
+    val rotation: Float,
+    val spin: Float,
+    val color: Color,
 )
 
-/** Coins falling behind the loyalty columns. */
-@Composable
-internal fun CoinRain(modifier: Modifier) {
-    if (LocalReduceMotion.current) return
-    val clock = rememberClock()
-    val coins = remember {
-        List(14) {
-            FallingCoin(
-                x = 8f + Random.nextFloat() * 340f,
-                period = 3f + Random.nextFloat() * 3f,
-                offset = Random.nextFloat() * 5f,
-                alpha = 0.35f + Random.nextFloat() * 0.5f,
-            )
-        }
+private fun confettiPieces(): List<ConfettiPiece> {
+    val colors = listOf(WColor.Red, WColor.Blue, WColor.Yellow, WColor.Orange, WColor.Green, WColor.White, WColor.Electric)
+    fun between(from: Float, to: Float) = from + Random.nextFloat() * (to - from)
+    return List(140) {
+        ConfettiPiece(
+            vx = between(-6.5f, 6.5f),
+            vy = between(-15f, -7f),
+            size = Size(between(4f, 9f), between(2.5f, 5.5f)),
+            rotation = between(0f, 6f),
+            spin = between(-0.2f, 0.2f),
+            color = colors.random(),
+        )
     }
+}
+
+/**
+ * Confetti that bursts from the star on the rank reveal. Same physics as the prototype
+ * (per 1/60 s: gravity 0.25pt, 1% air drag), computed from the story time.
+ */
+@Composable
+internal fun Confetti(modifier: Modifier, delay: Float = 0.7f) {
+    val clock = LocalStoryClock.current
+    val pieces = remember { confettiPieces() }
     Canvas(modifier) {
-        val unit = size.width / DesignSize.WIDTH
-        val coin = 26f * unit
-        val t = clock.seconds
-        for (c in coins) {
-            val progress = ((t + c.offset) % c.period) / c.period
-            val y = -40f * unit + progress * (size.height + 80f * unit)
-            translate(c.x * unit, y) {
-                rotate(progress * 540f, pivot = Offset(coin / 2, coin / 2)) {
-                    drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(0f, 0f, coin, coin),
-                        androidx.compose.ui.graphics.Paint().apply { alpha = c.alpha })
-                    scaleTo(coin) { drawSticker(StickerKind.Coin, WColor.Yellow) }
-                    drawContext.canvas.restore()
+        val time = clock.now
+        val frames = (time.seconds - delay) * 60f
+        if (time.isStill || frames <= 0f || frames > 400f) return@Canvas
+        val drag = 0.99f * (1f - 0.99f.pow(frames)) / 0.01f
+        inPoints {
+            for (piece in pieces) {
+                val y = 380f + piece.vy * frames + 0.125f * frames * frames
+                if (y > 850f) continue
+                translate(187.5f + piece.vx * drag, y) {
+                    rotate(Math.toDegrees((piece.rotation + piece.spin * frames).toDouble()).toFloat(), pivot = Offset.Zero) {
+                        drawRect(piece.color, Offset(-piece.size.width / 2f, -piece.size.height / 2f), piece.size)
+                    }
                 }
             }
         }
     }
 }
 
-private class FallingCoin(val x: Float, val period: Float, val offset: Float, val alpha: Float)
+private class Burst(val x: Float, val y: Float, val color: Color, val delay: Float, val radius: Float)
 
-/** Runs [block] in a [size] × [size] box. */
-private inline fun androidx.compose.ui.graphics.drawscope.DrawScope.scaleTo(
-    size: Float,
-    crossinline block: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit,
-) {
-    drawContext.size.let { saved ->
-        drawContext.size = Size(size, size)
-        block()
-        drawContext.size = saved
+private val bursts = listOf(
+    Burst(95f, 175f, WColor.Yellow, 0f, 62f),
+    Burst(285f, 150f, WColor.Red, 0.6f, 70f),
+    Burst(190f, 300f, Color.White, 1.2f, 56f),
+    Burst(70f, 380f, WColor.Green, 1.8f, 52f),
+    Burst(310f, 360f, WColor.Yellow, 2.4f, 58f),
+    Burst(185f, 125f, Color(0xFF7FC4FF), 3f, 48f),
+)
+
+/**
+ * Six rockets on a 3.6 s loop. Each shoots up, flashes and bursts into 14 streaks
+ * and 8 sparkling dots.
+ */
+@Composable
+internal fun Fireworks(modifier: Modifier) {
+    val clock = LocalStoryClock.current
+    Canvas(modifier) {
+        val time = clock.now
+        inPoints {
+            for (burst in bursts) {
+                val phase = time.phase(burst.delay, 3.6f) ?: continue
+                if (phase > 0.65f) continue
+                translate(burst.x, burst.y) {
+                    rocket(burst, phase)
+                    flash(burst, phase)
+                    sparks(burst, phase)
+                    dots(phase, burst)
+                }
+            }
+        }
+    }
+}
+
+private fun DrawScope.rocket(burst: Burst, phase: Float) {
+    val opacity = keyframes(phase, WEasing.Linear, 0f to 0f, 0.02f to 1f, 0.16f to 1f, 0.17f to 0f, 1f to 0f)
+    if (opacity <= 0f) return
+    translate(0f, (812f - burst.y) * (1f - phase / 0.16f).coerceAtLeast(0f)) {
+        drawRoundRect(
+            Brush.verticalGradient(listOf(burst.color, burst.color.copy(alpha = 0f)), startY = 0f, endY = 18f),
+            topLeft = Offset(-1.5f, 0f), size = Size(3f, 18f), cornerRadius = CornerRadius(1.5f), alpha = opacity,
+        )
+    }
+}
+
+private fun DrawScope.flash(burst: Burst, phase: Float) {
+    val opacity = keyframes(phase, WEasing.EaseOut, 0f to 0f, 0.16f to 0f, 0.18f to 1f, 0.28f to 0f, 1f to 0f)
+    if (opacity <= 0f) return
+    val s = keyframes(phase, WEasing.EaseOut, 0f to 0.2f, 0.16f to 0.2f, 0.18f to 1f, 0.28f to 1.6f, 1f to 1.6f)
+    scale(s, s, pivot = Offset.Zero) {
+        drawCircle(
+            Brush.radialGradient(
+                0f to Color.White, 0.35f to burst.color, 0.7f to burst.color.copy(alpha = 0f),
+                center = Offset.Zero, radius = 28.3f,
+            ),
+            radius = 20f, center = Offset.Zero, alpha = opacity,
+        )
+    }
+}
+
+private fun DrawScope.sparks(burst: Burst, phase: Float) {
+    val ease = WEasing.Burst
+    val opacity = keyframes(phase, ease, 0f to 0f, 0.16f to 0f, 0.18f to 1f, 0.42f to 1f, 0.58f to 0f, 1f to 0f)
+    if (opacity <= 0f) return
+    val distance = keyframes(phase, ease, 0f to 0f, 0.16f to 0f, 0.42f to burst.radius, 0.58f to burst.radius * 1.2f)
+    val stretch = keyframes(phase, ease, 0f to 0.3f, 0.16f to 0.3f, 0.42f to 1f, 0.58f to 0.3f)
+    val drop = keyframes(phase, ease, 0f to 0f, 0.42f to 0f, 0.58f to 8f)
+    for (i in 0 until 14) {
+        rotate(i * 360f / 14f, pivot = Offset.Zero) {
+            // Soft glow, then the streak.
+            drawRoundRect(burst.color, Offset(distance - 2.5f, drop - 4f), Size(14f * stretch + 5f, 8f), CornerRadius(4f), alpha = opacity * 0.22f)
+            drawRoundRect(burst.color, Offset(distance, drop - 1.5f), Size(14f * stretch, 3f), CornerRadius(1.5f), alpha = opacity)
+        }
+    }
+}
+
+private fun DrawScope.dots(phase: Float, burst: Burst) {
+    val ease = WEasing.Burst
+    val opacity = keyframes(phase, ease, 0f to 0f, 0.18f to 0f, 0.22f to 1f, 0.46f to 1f, 0.52f to 0.3f, 0.56f to 1f, 0.64f to 0f, 1f to 0f)
+    if (opacity <= 0f) return
+    val distance = keyframes(phase, ease, 0f to 0f, 0.18f to 0f, 0.46f to burst.radius * 0.6f, 0.64f to burst.radius * 0.7f)
+    val drop = keyframes(phase, ease, 0f to 0f, 0.46f to 0f, 0.64f to 10f)
+    for (i in 0 until 8) {
+        rotate(22f + i * 45f, pivot = Offset.Zero) {
+            drawCircle(burst.color, radius = 4.5f, center = Offset(distance + 2f, drop), alpha = opacity * 0.3f)
+            drawCircle(Color.White, radius = 2f, center = Offset(distance + 2f, drop), alpha = opacity)
+        }
     }
 }

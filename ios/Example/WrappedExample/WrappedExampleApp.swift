@@ -2,7 +2,7 @@ import SwiftUI
 import MobilawyWrapped
 
 /// Demo host app. Shows how the real Mobilawy app should wire the feature:
-/// a banner on Home that opens `WrappedView` full screen with the user's data.
+/// a banner on Home that opens the Wrap-up with the user's data.
 @main
 struct WrappedExampleApp: App {
     var body: some Scene {
@@ -14,9 +14,9 @@ struct WrappedExampleApp: App {
 
 struct HomeView: View {
     @State private var sampleFile = "wrapped_full"
-    @State private var presented: PresentedWrapped?
-    @State private var errorMessage: String?
-    @Namespace private var zoom
+    @State private var isPresented = false
+    /// The real app should store this per user (e.g. UserDefaults), so the banner stays small.
+    @State private var isAnswered = false
 
     var body: some View {
         NavigationStack {
@@ -28,14 +28,17 @@ struct HomeView: View {
                     }
                     .pickerStyle(.segmented)
 
-                    WrappedBanner(year: 2026) { open() }
-                        .zoomSource(zoom)
-
-                    if let errorMessage {
-                        Text(errorMessage).foregroundColor(.red).font(.footnote)
+                    if let data {
+                        WrappedBanner(data: data, isAnswered: isAnswered, configuration: configuration) { isPresented = true }
+                    } else {
+                        Text("Could not read \(sampleFile).json").foregroundColor(.red).font(.footnote)
                     }
 
-                    Text("This screen stands in for Mobilawy Home. In the real app, fetch the user's Wrapped from the API, decode it with `WrappedData.decode(from:)` and pass it to `WrappedView`.")
+                    if isAnswered {
+                        Button("Reset the quiz state") { isAnswered = false }.font(.footnote)
+                    }
+
+                    Text("This screen stands in for Mobilawy Home. In the real app, fetch the user's Wrap-up from the API, decode it with `WrappedData.decode(from:)` and pass it to `WrappedBanner` and `.wrappedCover`.")
                         .font(.footnote)
                         .foregroundColor(.secondary)
                 }
@@ -44,57 +47,20 @@ struct HomeView: View {
             .background(Color(white: 0.945))
             .navigationTitle("Home")
         }
-        .fullScreenCover(item: $presented) { item in
-            WrappedView(data: item.data, configuration: configuration) {
-                presented = nil
-            }
-            .zoomDestination(zoom)
-        }
+        .wrappedCover(isPresented: $isPresented, data: data, configuration: configuration)
+    }
+
+    private var data: WrappedData? {
+        guard let url = Bundle.main.url(forResource: sampleFile, withExtension: "json"),
+              let json = try? Data(contentsOf: url) else { return nil }
+        return try? WrappedData.decode(from: json)
     }
 
     private var configuration: WrappedConfiguration {
         WrappedConfiguration(onEvent: { event in
             // Forward to your analytics SDK here.
-            print("[Wrapped]", event)
+            print("[Wrap-up]", event)
+            if case .quizAnswered = event { isAnswered = true }
         })
-    }
-
-    private func open() {
-        do {
-            guard let url = Bundle.main.url(forResource: sampleFile, withExtension: "json") else {
-                errorMessage = "Missing \(sampleFile).json in the app bundle"
-                return
-            }
-            presented = PresentedWrapped(data: try WrappedData.decode(from: Data(contentsOf: url)))
-            errorMessage = nil
-        } catch {
-            errorMessage = "Could not decode \(sampleFile).json: \(error)"
-        }
-    }
-}
-
-private struct PresentedWrapped: Identifiable {
-    let id = UUID()
-    let data: WrappedData
-}
-
-private extension View {
-    /// iOS 18+: the story grows out of the banner, like the prototype.
-    @ViewBuilder
-    func zoomSource(_ namespace: Namespace.ID) -> some View {
-        if #available(iOS 18.0, *) {
-            matchedTransitionSource(id: "wrapped", in: namespace)
-        } else {
-            self
-        }
-    }
-
-    @ViewBuilder
-    func zoomDestination(_ namespace: Namespace.ID) -> some View {
-        if #available(iOS 18.0, *) {
-            navigationTransition(.zoom(sourceID: "wrapped", in: namespace))
-        } else {
-            self
-        }
     }
 }

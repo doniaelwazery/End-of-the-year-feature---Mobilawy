@@ -2,27 +2,28 @@ package com.mobilawy.wrapped.player
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import com.mobilawy.wrapped.WrappedEvent
 import com.mobilawy.wrapped.WrappedStoryKind
+import com.mobilawy.wrapped.design.StoryClock
 
 /**
  * Playback state: which story is showing, how far along it is, and why it is paused.
- * [run] drives progress from frame time while the story is playing.
+ * [run] moves the story clock forward every frame while the story is playing.
  */
 @Stable
 internal class StoryPlayerState(
     val kinds: List<WrappedStoryKind>,
+    private val reduceMotion: Boolean = false,
     private val onEvent: (WrappedEvent) -> Unit,
 ) {
     enum class PauseReason { Hold, Background, Sharing }
 
     init {
-        require(kinds.isNotEmpty()) { "Wrapped needs at least one story" }
+        require(kinds.isNotEmpty()) { "The Wrap-up needs at least one story" }
     }
 
     var index by mutableIntStateOf(0)
@@ -32,12 +33,16 @@ internal class StoryPlayerState(
     var epoch by mutableIntStateOf(0)
         private set
 
-    /** 0…1 for the current story. Stories that wait for the user show a full bar. */
-    var progress by mutableFloatStateOf(0f)
+    /** Drives every animation of the current story. A new one starts with each story. */
+    var clock by mutableStateOf(StoryClock(reduceMotion))
         private set
 
+    /** The story that is fading out keeps moving. */
+    private var previousClock: StoryClock? = null
+
+    /** Story time at which a waiting story moves on, set once a quiz is answered. */
+    private var deadline: Float? = null
     private var pauseReasons by mutableStateOf(emptySet<PauseReason>())
-    private var elapsedMillis = 0.0
     private var didComplete = false
 
     val isPaused: Boolean get() = pauseReasons.isNotEmpty()
@@ -45,16 +50,25 @@ internal class StoryPlayerState(
     val current: WrappedStoryKind get() = kinds[index]
     val isLast: Boolean get() = index == kinds.lastIndex
 
-    fun start() {
-        onEvent(WrappedEvent.Opened(kinds.size))
-        show(0)
+    /** 0…1 for the current story. Stories that wait for the user show a full bar. */
+    val progress: Float
+        get() {
+            val duration = current.durationMillis ?: return 1f
+            return (clock.seconds * 1000f / duration).coerceIn(0f, 1f)
+        }
+
+    /** [at] is the story to continue from, e.g. after the phone was rotated. */
+    fun start(at: Int = 0) {
+        if (at == 0) onEvent(WrappedEvent.Opened(kinds.size))
+        show(at)
     }
 
     fun show(newIndex: Int) {
+        previousClock = clock
+        clock = StoryClock(reduceMotion)
+        deadline = null
         index = newIndex.coerceIn(0, kinds.lastIndex)
         epoch++
-        elapsedMillis = 0.0
-        progress = if (current.durationMillis == null) 1f else 0f
         onEvent(WrappedEvent.StoryViewed(current, index))
         if (current == WrappedStoryKind.Summary && !didComplete) {
             didComplete = true
@@ -74,6 +88,11 @@ internal class StoryPlayerState(
         show(0)
     }
 
+    /** Moves on [seconds] from now. Holding or sharing delays it, like everything else. */
+    fun advance(seconds: Float) {
+        deadline = clock.seconds + seconds
+    }
+
     fun pause(reason: PauseReason) {
         pauseReasons = pauseReasons + reason
     }
@@ -84,20 +103,23 @@ internal class StoryPlayerState(
 
     fun emit(event: WrappedEvent) = onEvent(event)
 
-    /** Advances the current story by frame time. Restart it when [epoch] or [isPaused] change. */
+    /** Moves time forward by [delta] seconds, and on to the next story when this one is over. */
+    fun tick(delta: Float) {
+        if (isPaused) return
+        previousClock?.tick(delta)
+        clock.tick(delta)
+        val end = current.durationMillis?.let { it / 1000f } ?: deadline ?: return
+        if (clock.seconds >= end) next()
+    }
+
+    /** Restart it when [isPaused] changes. */
     suspend fun run() {
-        val duration = current.durationMillis ?: return
         if (isPaused) return
         var last = withFrameNanos { it }
         while (true) {
             val now = withFrameNanos { it }
-            elapsedMillis += (now - last) / 1_000_000.0
+            tick((now - last) / 1_000_000_000f)
             last = now
-            progress = (elapsedMillis / duration).toFloat().coerceIn(0f, 1f)
-            if (elapsedMillis >= duration) {
-                next()
-                return
-            }
         }
     }
 }
