@@ -3,18 +3,20 @@
 Lottie versions of the Wrap-up's graphic animations. They have the same timing and curves as the prototype.
 The iOS and Android apps do not use them yet: their animations are still coded natively.
 
+**No background colour inside.** Every file is transparent. The app sets the screen colour behind it.
+
 **No user data inside.** There is no text, number, image or font in these files. The app draws every name, number and label as live text on top.
 
-| File | Screen | Length | Play | Background |
+| File | Screen | Length | Play | Colour the app puts behind it |
 |---|---|---|---|---|
-| `oil_pour.json` | Oil changes | 6.8 s | once | transparent, on `#F2AC33` |
-| `odometer_gauge.json` | Odometer | 7.5 s | once | transparent, on the red gradient |
-| `points_to_money_back.json` | Earned points: falling points and blank note | 7.5 s | once | transparent, on the blue and red halves |
-| `points_to_money_slot.json` | Earned points: machine slot | 7.5 s | once | transparent |
-| `ranking_suspense_background_loop.json` | "You ranked…" | 3.2 s | loop | included |
-| `ranking_top_background_loop.json` | Top % | 3.67 s | loop | included |
-| `confetti.json` | Top % | 4 s | once | transparent |
-| `new_year_fireworks_loop.json` | 2027 wish | 3.6 s | loop | transparent, on the blue gradient |
+| `oil_pour.json` | Oil changes | 6.8 s | once | `#F2AC33` |
+| `odometer_gauge.json` | Odometer | 7.5 s | once | red gradient, 143°: `#F24A3F`, `#D72027` at 55%, `#B5161C` |
+| `points_to_money_back.json` | Earned points: falling points and blank note | 7.5 s | once | above y 396: `#1A5FC4` to `#0A3878`; below: `#FE000C` to `#B0000A` |
+| `points_to_money_slot.json` | Earned points: machine slot | 7.5 s | once | same screen |
+| `ranking_suspense_background_loop.json` | "You ranked…" | 3.2 s | loop | `#001033` |
+| `ranking_top_background_loop.json` | Top % | 3.67 s | loop | `#F2AC33` |
+| `confetti.json` | Top % | 4 s | once | same screen |
+| `new_year_fireworks_loop.json` | 2027 wish | 3.6 s | loop | blue gradient, top to bottom: `#1A5FC4` to `#0A3878` |
 
 ## How to use them
 
