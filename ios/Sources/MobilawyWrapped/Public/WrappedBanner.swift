@@ -62,7 +62,7 @@ public struct WrappedBanner: View {
 
     private func full(_ year: String) -> some View {
         ZStack(alignment: .topLeading) {
-            Marquee(duration: 12) {
+            Marquee(duration: 18) {
                 OutlinedText(text: L10n.format("banner.marquee", year) + "\u{00A0}", size: 34, tracking: -1.02,
                              stroke: .white.opacity(0.4), lineWidth: 1.2)
             }

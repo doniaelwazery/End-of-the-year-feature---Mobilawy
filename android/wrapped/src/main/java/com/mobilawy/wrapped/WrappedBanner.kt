@@ -128,7 +128,7 @@ private fun FullBanner(format: WrappedFormatter, year: String, modifier: Modifie
     // Keeps its height while the card shrinks around it.
     Box(modifier.wrapContentHeight(Alignment.Top, unbounded = true).fillMaxWidth().requiredHeight(98.dp)) {
         val stroke = outline(1.2f)
-        Marquee(12f, Modifier.padding(top = 2.dp).height(38.dp)) {
+        Marquee(18f, Modifier.padding(top = 2.dp).height(38.dp)) {
             WText(format.string(R.string.wrapped_banner_marquee, year) + "\u00A0", 34f, color = Color.White.copy(alpha = 0.4f),
                 tracking = -0.03f, lineHeight = 38f, maxLines = 1, softWrap = false, drawStyle = stroke)
         }
