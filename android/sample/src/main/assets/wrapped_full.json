@@ -23,7 +23,6 @@
   },
   "oil": {
     "changes": 3,
-    "pointsEarned": 1350,
     "quizOptions": [2, 3, 5]
   },
   "odometer": { "km": 86420 },

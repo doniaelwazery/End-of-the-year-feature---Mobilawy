@@ -57,7 +57,6 @@
     <string name="wrapped_fuel_peakMonth">Peak month: %1$s</string>
 
     <!-- 7 · Oil -->
-    <string name="wrapped_oil_points">**%1$s** points earned</string>
     <string name="wrapped_oil_min">MIN</string>
     <string name="wrapped_oil_max">MAX</string>
 

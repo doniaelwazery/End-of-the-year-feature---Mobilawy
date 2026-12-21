@@ -67,7 +67,6 @@ COPY = [
         "fuel.peakMonth": "Peak month: {1}",
     }),
     ("7 · Oil", {
-        "oil.points": "**{1}** points earned",
         "oil.min": "MIN",
         "oil.max": "MAX",
     }),

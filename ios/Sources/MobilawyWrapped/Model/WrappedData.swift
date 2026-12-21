@@ -132,13 +132,11 @@ public extension WrappedData {
 
     struct Oil: Codable, Equatable, Sendable {
         public var changes: Int
-        public var pointsEarned: Int?
         /// Optional quiz answers chosen by the backend: 3 different numbers, one of them `changes`.
         public var quizOptions: [Int]?
 
-        public init(changes: Int, pointsEarned: Int? = nil, quizOptions: [Int]? = nil) {
+        public init(changes: Int, quizOptions: [Int]? = nil) {
             self.changes = changes
-            self.pointsEarned = pointsEarned
             self.quizOptions = quizOptions
         }
     }

@@ -1,23 +1,19 @@
 package com.mobilawy.wrapped.stories
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -54,7 +50,6 @@ import com.mobilawy.wrapped.design.WText
 import com.mobilawy.wrapped.design.artPath
 import com.mobilawy.wrapped.design.at
 import com.mobilawy.wrapped.design.drawArt
-import com.mobilawy.wrapped.design.highlighted
 import com.mobilawy.wrapped.design.inPoints
 import com.mobilawy.wrapped.design.keyframes
 import com.mobilawy.wrapped.design.place
@@ -128,21 +123,13 @@ internal fun OilStory(ctx: StoryContext) {
 
         val changes by rememberCountUp(oil.changes, 2f, 2.25f)
         WText(f.number(changes), 72f, color = WColor.Ink, tracking = -0.02f, lineHeight = 76f, align = TextAlign.Center, softWrap = false,
-            modifier = Modifier.at(0, 104).width(375.dp).posed { time ->
+            modifier = Modifier.at(0, 132).width(375.dp).posed { time ->
                 val v = WEasing.Spring.at(time.progress(2.2f, 0.35f))
                 Pose(scale = 0.5f + 0.5f * v, opacity = v)
             })
 
-        Column(Modifier.at(0, 190).width(375.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(13.dp)) {
-            WText(f.plural(R.plurals.wrapped_oil_caption, oil.changes), 20f, color = WColor.Ink, tracking = -0.02f, lineHeight = 25f,
-                align = TextAlign.Center, modifier = Modifier.rise(0.3f))
-            if (oil.pointsEarned != null && oil.pointsEarned > 0) {
-                WText(
-                    highlighted(f.string(R.string.wrapped_oil_points, f.number(oil.pointsEarned)), emphasis = WColor.Blue), 17f, color = WColor.Ink,
-                    modifier = Modifier.rise(0.5f).clip(RoundedCornerShape(50)).background(Color.White).padding(horizontal = 20.dp, vertical = 10.dp),
-                )
-            }
-        }
+        WText(f.plural(R.plurals.wrapped_oil_caption, oil.changes), 20f, color = WColor.Ink, tracking = -0.02f, lineHeight = 25f,
+            align = TextAlign.Center, modifier = Modifier.at(0, 218).width(375.dp).rise(0.3f))
 
         OilGauge(f.string(R.string.wrapped_oil_min), f.string(R.string.wrapped_oil_max))
         OilStream()

@@ -51,26 +51,14 @@ struct OilStory: View {
             let v = Ease.spring(time.progress(2.2, 0.35))
             return Pose(scale: 0.5 + 0.5 * v, opacity: v)
         }
-        .at(0, 104)
+        .at(0, 132)
 
-        VStack(spacing: 13) {
-            Text(L10n.plural("oil.caption", count: oil.changes))
-                .wFont(20, tracking: -0.4, lineHeight: 25)
-                .rise(0.3)
-            if let points = oil.pointsEarned, points > 0 {
-                WrappedFontsReader { fonts in
-                    highlighted(L10n.format("oil.points", ctx.format.number(points)), emphasis: WColor.blue, fonts: fonts, size: 17)
-                }
-                .wFont(17)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(Capsule().fill(Color.white))
-                .rise(0.5)
-            }
-        }
-        .foregroundColor(WColor.ink)
-        .frame(width: 375)
-        .at(0, 190)
+        Text(L10n.plural("oil.caption", count: oil.changes))
+            .wFont(20, tracking: -0.4, lineHeight: 25)
+            .foregroundColor(WColor.ink)
+            .frame(width: 375)
+            .rise(0.3)
+            .at(0, 218)
     }
 }
 

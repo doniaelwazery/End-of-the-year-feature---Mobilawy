@@ -31,7 +31,6 @@ Full examples: [`shared/samples/wrapped_full.json`](../shared/samples/wrapped_fu
 | `fuel.peakMonth` | int 1–12 | no | Month with the most fill-ups (chip). |
 | `fuel.quizOptions` | int[3] | no | Quiz answers: 3 different numbers, one of them `fills`. If missing or invalid, the apps generate them. |
 | `oil.changes` | int | yes, if `oil` is sent | Oil changes in the year. |
-| `oil.pointsEarned` | int | no | Points earned from them. |
 | `oil.quizOptions` | int[3] | no | Same rules, one of them `changes`. |
 | `odometer.km` | int | yes, if `odometer` is sent | The **latest reading** the user logged, not the distance driven this year. |
 | `roadside.requests` | int | yes, if `roadside` is sent | |
@@ -46,7 +45,7 @@ Full examples: [`shared/samples/wrapped_full.json`](../shared/samples/wrapped_fu
 ## Changes from version 1
 
 - `fuel.litres`, `fillUps`, `favoriteGrade` and `roadTrip` became `fuel.fills` and `fuel.grade`.
-- New: `user.memberSince`, `car`, `odometer`, `roadside`, `wishes`, `oil.pointsEarned`, `oil.quizOptions`.
+- New: `user.memberSince`, `car`, `odometer`, `roadside`, `wishes`, `oil.quizOptions`.
 - Removed: `tier`, `offers`, `services`, `loyalty.coins`, `user.cardName` and the other oil details.
 
 ## Privacy
