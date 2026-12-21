@@ -107,8 +107,8 @@
 "wish.2.ar" = "سنة سعيدة! تانك مليان، رصيد نقط مليان، ومكافآت مستنياك في كل محطة موبيل.";
 "wish.3.en" = "New year, new kilometres. Log them on Mobilawy and we’ll remind you when your oil is due.";
 "wish.3.ar" = "سنة جديدة وكيلومترات جديدة. سجّلها على موبيلاوي وإحنا نفكّرك بميعاد تغيير الزيت.";
-"wish.4.en" = "Drive easy in %1$@: your coins, offers and roadside help are one tap away.";
-"wish.4.ar" = "سوق وانت مطمّن في %1$@: كوينزك وعروضك ومساعدة الطريق في ضغطة.";
+"wish.4.en" = "Drive easy in %1$@: your points, offers and roadside help are one tap away.";
+"wish.4.ar" = "سوق وانت مطمّن في %1$@: نقطك وعروضك ومساعدة الطريق في ضغطة.";
 
 /* Home banner */
 "banner.marquee" = "YOUR %1$@ WRAP-UP · FULL TANK ·";

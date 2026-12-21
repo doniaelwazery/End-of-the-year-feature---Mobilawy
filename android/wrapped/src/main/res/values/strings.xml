@@ -109,8 +109,8 @@
     <string name="wrapped_wish_2_ar">سنة سعيدة! تانك مليان، رصيد نقط مليان، ومكافآت مستنياك في كل محطة موبيل.</string>
     <string name="wrapped_wish_3_en">New year, new kilometres. Log them on Mobilawy and we’ll remind you when your oil is due.</string>
     <string name="wrapped_wish_3_ar">سنة جديدة وكيلومترات جديدة. سجّلها على موبيلاوي وإحنا نفكّرك بميعاد تغيير الزيت.</string>
-    <string name="wrapped_wish_4_en">Drive easy in %1$s: your coins, offers and roadside help are one tap away.</string>
-    <string name="wrapped_wish_4_ar">سوق وانت مطمّن في %1$s: كوينزك وعروضك ومساعدة الطريق في ضغطة.</string>
+    <string name="wrapped_wish_4_en">Drive easy in %1$s: your points, offers and roadside help are one tap away.</string>
+    <string name="wrapped_wish_4_ar">سوق وانت مطمّن في %1$s: نقطك وعروضك ومساعدة الطريق في ضغطة.</string>
 
     <!-- Home banner -->
     <string name="wrapped_banner_marquee">YOUR %1$s WRAP-UP · FULL TANK ·</string>
