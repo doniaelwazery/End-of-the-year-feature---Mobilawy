@@ -112,14 +112,14 @@ private fun CloseButton(ink: Color, onClose: () -> Unit) {
     }
 }
 
-/** "Share this story" pill at the bottom of the middle stories. */
+/** "Share this story" pill at the bottom of the middle stories. See-through on every story. */
 @Composable
-internal fun SharePill(darkInk: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SharePill(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier
             .tappable(onClick = onClick)
             .clip(RoundedCornerShape(18.dp))
-            .background(if (darkInk) WColor.Navy.copy(alpha = 0.85f) else Color.Black.copy(alpha = 0.28f))
+            .background(Color.Black.copy(alpha = 0.28f))
             .height(36.dp)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

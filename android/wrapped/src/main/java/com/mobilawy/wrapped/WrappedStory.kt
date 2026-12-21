@@ -28,10 +28,10 @@ enum class WrappedStoryKind(
     /** Light backgrounds use navy chrome instead of white. */
     internal val usesDarkInk: Boolean get() = this == Oil || this == Rank
 
-    /** "Share this story" shows on car, fuel, oil, kilometres, roadside, loyalty and Top X% only. */
+    /** "Share this story" shows on time, car, fuel, oil, kilometres, roadside, loyalty and Top X% only. */
     internal val showsSharePill: Boolean
         get() = when (this) {
-            Car, Fuel, Oil, Kilometres, Roadside, Loyalty, Rank -> true
+            Time, Car, Fuel, Oil, Kilometres, Roadside, Loyalty, Rank -> true
             else -> false
         }
 }

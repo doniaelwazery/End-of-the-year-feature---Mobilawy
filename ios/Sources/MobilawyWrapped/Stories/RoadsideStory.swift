@@ -6,7 +6,6 @@ struct RoadsideStory: View {
 
     var body: some View {
         let roadside = ctx.data.roadside ?? .init(requests: 0)
-        let top = roadside.top ?? []
 
         StoryCanvas {
             cssLinear(180, [WColor.leaf, WColor.deepLeaf])
@@ -36,7 +35,7 @@ struct RoadsideStory: View {
                 .rise(0.6)
                 .at(150, 280)
 
-            if let first = top.first {
+            if let first = roadside.top?.first {
                 WhiteCard(
                     label: L10n.string("roadside.most"),
                     title: first.name,
@@ -45,18 +44,6 @@ struct RoadsideStory: View {
                 )
                 .rise(1)
                 .at(24, 460)
-            }
-
-            if top.count > 1 {
-                Chip(text: L10n.format("roadside.other", top[1].name, ctx.format.number(top[1].count)), background: WColor.navy, foreground: .white)
-                    .pop(1.4, rotation: -3, duration: 0.6)
-                    .at(38, 612)
-            }
-            if let completed = roadside.completed, completed > 0 {
-                Chip(text: L10n.format("roadside.completed", ctx.format.number(completed), ctx.format.number(roadside.requests)),
-                     background: Color(hex: 0xC8000A), foreground: .white)
-                    .pop(1.55, rotation: 3, duration: 0.6)
-                    .at(top.count > 1 ? 160 : 38, 623)
             }
         }
     }

@@ -97,8 +97,8 @@ class StoryBuilderTest {
     @Test
     fun shareShowsOnlyOnTheAgreedStories() {
         assertEquals(
-            listOf(WrappedStoryKind.Car, WrappedStoryKind.Fuel, WrappedStoryKind.Oil, WrappedStoryKind.Kilometres,
-                WrappedStoryKind.Roadside, WrappedStoryKind.Loyalty, WrappedStoryKind.Rank),
+            listOf(WrappedStoryKind.Time, WrappedStoryKind.Car, WrappedStoryKind.Fuel, WrappedStoryKind.Oil,
+                WrappedStoryKind.Kilometres, WrappedStoryKind.Roadside, WrappedStoryKind.Loyalty, WrappedStoryKind.Rank),
             WrappedStoryKind.entries.filter { it.showsSharePill },
         )
     }

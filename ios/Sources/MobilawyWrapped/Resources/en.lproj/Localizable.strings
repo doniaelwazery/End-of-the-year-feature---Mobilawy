@@ -67,8 +67,6 @@
 "roadside.eyebrow" = "Roadside assistance";
 "roadside.title" = "We had your back";
 "roadside.most" = "Most requested";
-"roadside.other" = "%1$@ × %2$@";
-"roadside.completed" = "%1$@ of %2$@ completed";
 
 /* 10 · Loyalty */
 "loyalty.earned" = "You earned";

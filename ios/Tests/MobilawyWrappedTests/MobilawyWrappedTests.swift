@@ -69,7 +69,7 @@ final class StoryBuilderTests: XCTestCase {
     }
 
     func testShareShowsOnlyOnTheAgreedStories() {
-        XCTAssertEqual(WrappedStoryKind.allCases.filter(\.showsSharePill), [.car, .fuel, .oil, .kilometres, .roadside, .loyalty, .rank])
+        XCTAssertEqual(WrappedStoryKind.allCases.filter(\.showsSharePill), [.time, .car, .fuel, .oil, .kilometres, .roadside, .loyalty, .rank])
     }
 }
 

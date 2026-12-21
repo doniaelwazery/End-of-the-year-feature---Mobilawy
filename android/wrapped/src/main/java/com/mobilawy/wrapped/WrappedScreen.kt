@@ -234,7 +234,7 @@ fun WrappedScreen(
                     exit = fadeOut(),
                     modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = (30.dp - bottomInset).coerceAtLeast(0.dp)),
                 ) {
-                    SharePill(player.current.usesDarkInk, onClick = { share(player.current) })
+                    SharePill(onClick = { share(player.current) })
                 }
             }
 

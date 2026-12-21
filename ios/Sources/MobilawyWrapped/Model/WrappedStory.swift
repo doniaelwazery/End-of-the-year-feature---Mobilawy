@@ -22,10 +22,10 @@ public enum WrappedStoryKind: String, CaseIterable, Sendable {
     /// Light backgrounds use navy chrome instead of white.
     var usesDarkInk: Bool { self == .oil || self == .rank }
 
-    /// "Share this story" shows on car, fuel, oil, kilometres, roadside, loyalty and Top X% only.
+    /// "Share this story" shows on time, car, fuel, oil, kilometres, roadside, loyalty and Top X% only.
     var showsSharePill: Bool {
         switch self {
-        case .car, .fuel, .oil, .kilometres, .roadside, .loyalty, .rank: return true
+        case .time, .car, .fuel, .oil, .kilometres, .roadside, .loyalty, .rank: return true
         default: return false
         }
     }

@@ -69,8 +69,6 @@
     <string name="wrapped_roadside_eyebrow">Roadside assistance</string>
     <string name="wrapped_roadside_title">We had your back</string>
     <string name="wrapped_roadside_most">Most requested</string>
-    <string name="wrapped_roadside_other">%1$s × %2$s</string>
-    <string name="wrapped_roadside_completed">%1$s of %2$s completed</string>
 
     <!-- 10 · Loyalty -->
     <string name="wrapped_loyalty_earned">You earned</string>

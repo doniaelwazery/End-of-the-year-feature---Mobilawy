@@ -112,7 +112,7 @@ internal fun CarStory(ctx: StoryContext) {
         val drivers = car.driverCount ?: 0
         if (drivers > 0) {
             Tile(drivers, { f.plural(R.plurals.wrapped_car_drivers, drivers, f.number(it)) }, f.string(R.string.wrapped_car_drivers_caption), true,
-                Modifier.at(188, 598).pop(2.35f, -2f, 0.6f)) { DriverCircles(car.driverInitials.orEmpty(), drivers) }
+                Modifier.at(188, 598).pop(2.35f, -2f, 0.6f)) { DriverCircles(drivers) }
         }
     }
 }
@@ -272,16 +272,16 @@ private fun Tile(count: Int, value: (Int) -> String, caption: String, highlighte
     }
 }
 
-/** Up to three overlapping circles with the drivers' initials. */
+/** Up to three overlapping circles with a person icon. */
 @Composable
-private fun DriverCircles(initials: List<String>, count: Int) {
+private fun DriverCircles(count: Int) {
     Box(Modifier.size(62.dp, 22.dp).clearAndSetSemantics { }) {
         listOf(WColor.Blue, WColor.Red, WColor.Green).take(count).forEachIndexed { index, color ->
             Box(
                 Modifier.at(index * 16, 0).size(22.dp).clip(CircleShape).background(WColor.Yellow).padding(1.dp).clip(CircleShape).background(color),
                 contentAlignment = Alignment.Center,
             ) {
-                WText(initials.getOrNull(index)?.take(1).orEmpty(), 10f, color = Color.White, softWrap = false)
+                ArtView(ArtData.Driver, Modifier.size(19.2.dp))
             }
         }
     }

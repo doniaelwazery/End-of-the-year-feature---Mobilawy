@@ -113,7 +113,6 @@ private fun DrawScope.drawDial(time: StoryTime) {
 internal fun RoadsideStory(ctx: StoryContext) {
     val f = ctx.format
     val roadside = ctx.data.roadside ?: return
-    val top = roadside.top.orEmpty()
 
     StoryCanvas(Brush.verticalGradient(listOf(WColor.Leaf, WColor.DeepLeaf))) {
         StoryTitle(f.string(R.string.wrapped_roadside_eyebrow), f.string(R.string.wrapped_roadside_title), eyebrowColor = WColor.Navy)
@@ -135,7 +134,7 @@ internal fun RoadsideStory(ctx: StoryContext) {
         WText(f.plural(R.plurals.wrapped_roadside_times, roadside.requests), 30f, color = Color.White, tracking = -0.02f, lineHeight = 34f,
             modifier = Modifier.at(150, 280).width(201.dp).rise(0.6f))
 
-        top.firstOrNull()?.let { first ->
+        roadside.top?.firstOrNull()?.let { first ->
             WhiteCard(
                 label = f.string(R.string.wrapped_roadside_most),
                 title = first.name,
@@ -143,14 +142,6 @@ internal fun RoadsideStory(ctx: StoryContext) {
                 labelColor = WColor.Red,
                 modifier = Modifier.at(24, 460).rise(1f),
             )
-        }
-        top.getOrNull(1)?.let { second ->
-            Chip(f.string(R.string.wrapped_roadside_other, second.name, f.number(second.count)), WColor.Navy, Color.White,
-                Modifier.at(38, 612).pop(1.4f, -3f, 0.6f))
-        }
-        if (roadside.completed != null && roadside.completed > 0) {
-            Chip(f.string(R.string.wrapped_roadside_completed, f.number(roadside.completed), f.number(roadside.requests)), Color(0xFFC8000A), Color.White,
-                Modifier.at(if (top.size > 1) 160 else 38, 623).pop(1.55f, 3f, 0.6f))
         }
     }
 }

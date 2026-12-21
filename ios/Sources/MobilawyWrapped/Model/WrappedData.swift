@@ -91,18 +91,15 @@ public extension WrappedData {
         public var garageCount: Int?
         /// People who share this car.
         public var driverCount: Int?
-        /// First letters for the driver circles. Up to 3 are drawn.
-        public var driverInitials: [String]?
 
         public init(make: String, model: String, year: Int? = nil, isPrimary: Bool? = nil, garageCount: Int? = nil,
-                    driverCount: Int? = nil, driverInitials: [String]? = nil) {
+                    driverCount: Int? = nil) {
             self.make = make
             self.model = model
             self.year = year
             self.isPrimary = isPrimary
             self.garageCount = garageCount
             self.driverCount = driverCount
-            self.driverInitials = driverInitials
         }
 
         /// "Changan Benni"
@@ -162,13 +159,11 @@ public extension WrappedData {
 
     struct Roadside: Codable, Equatable, Sendable {
         public var requests: Int
-        public var completed: Int?
-        /// Most requested first. The first is on the card, the second on a chip.
+        /// Most requested first. Only the first is shown.
         public var top: [ServiceCount]?
 
-        public init(requests: Int, completed: Int? = nil, top: [ServiceCount]? = nil) {
+        public init(requests: Int, top: [ServiceCount]? = nil) {
             self.requests = requests
-            self.completed = completed
             self.top = top
         }
     }

@@ -62,7 +62,7 @@ public struct WrappedView: View {
                     StoryChrome(player: player, year: format.year(data.year), onClose: close)
                     Spacer()
                     if player.current.showsSharePill {
-                        SharePill(darkInk: player.current.usesDarkInk) { share(from: player.current) }
+                        SharePill { share(from: player.current) }
                             // 30pt from the bottom of the screen in the design.
                             .padding(.bottom, max(0, 30 - geo.safeAreaInsets.bottom))
                             .transition(.opacity)

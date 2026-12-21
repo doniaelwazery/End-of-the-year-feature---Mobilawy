@@ -53,7 +53,7 @@ struct CarStory: View {
             }
             if let count = car.driverCount, count > 0 {
                 tile("car.drivers", count: count, highlighted: true) {
-                    DriverCircles(initials: car.driverInitials ?? [], count: count)
+                    DriverCircles(count: count)
                 }
                 .pop(2.35, rotation: -2, duration: 0.6)
                 .at(188, 598)
@@ -266,17 +266,15 @@ private struct PlateFlip: ViewModifier {
     }
 }
 
-/// Up to three overlapping circles with the drivers' initials.
+/// Up to three overlapping circles with a person icon.
 private struct DriverCircles: View {
-    let initials: [String]
     let count: Int
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             ForEach(0..<min(3, count), id: \.self) { index in
-                Text(index < initials.count ? String(initials[index].prefix(1)) : "")
-                    .wFont(10)
-                    .foregroundColor(.white)
+                ArtView(ArtData.driver)
+                    .frame(width: 19.2, height: 19.2)
                     .frame(width: 20, height: 20)
                     .background(Circle().fill([WColor.blue, WColor.red, WColor.green][index]))
                     .overlay(Circle().stroke(WColor.yellow, lineWidth: 2))

@@ -56,8 +56,6 @@ data class WrappedData(
         val garageCount: Int? = null,
         /** People who share this car. */
         val driverCount: Int? = null,
-        /** First letters for the driver circles. Up to 3 are drawn. */
-        val driverInitials: List<String>? = null,
     ) {
         /** "Changan Benni" */
         internal val name: String get() = "$make $model"
@@ -97,8 +95,7 @@ data class WrappedData(
     @Serializable
     data class Roadside(
         val requests: Int,
-        val completed: Int? = null,
-        /** Most requested first. The first is on the card, the second on a chip. */
+        /** Most requested first. Only the first is shown. */
         val top: List<ServiceCount>? = null,
     )
 
@@ -133,13 +130,11 @@ data class WrappedData(
             currency = "EGP",
             user = User(firstName = "Karim", memberSince = MemberSince(year = 2023, month = 3)),
             car = Car(make = "Changan", model = "Benni", year = 2018, isPrimary = true, garageCount = 2,
-                driverCount = 3, driverInitials = listOf("K", "S", "O")),
+                driverCount = 3),
             fuel = Fuel(fills = 180, grade = "Super 95", peakMonth = 8, quizOptions = listOf(120, 180, 200)),
             oil = Oil(changes = 3, quizOptions = listOf(2, 3, 5)),
             odometer = Odometer(km = 86420),
-            roadside = Roadside(requests = 2, completed = 2, top = listOf(
-                ServiceCount("Battery boost", 1), ServiceCount("Towing", 1),
-            )),
+            roadside = Roadside(requests = 2, top = listOf(ServiceCount("Battery boost", 1))),
             loyalty = Loyalty(pointsEarned = 1520, cashback = 250),
             rank = Rank(topPercent = 5),
             shareLink = "https://mobilawy.com/wrapped",

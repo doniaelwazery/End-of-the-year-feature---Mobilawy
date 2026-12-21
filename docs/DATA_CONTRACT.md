@@ -25,7 +25,6 @@ Full examples: [`shared/samples/wrapped_full.json`](../shared/samples/wrapped_fu
 | `car.isPrimary` | bool | no | Shows the "Primary car" badge. |
 | `car.garageCount` | int | no | Cars in the garage. |
 | `car.driverCount` | int | no | People who share this car. |
-| `car.driverInitials` | string[] | no | One letter each. Up to 3 are drawn. |
 | `fuel.fills` | int | yes, if `fuel` is sent | Number of fill-ups with `grade` in the year. |
 | `fuel.grade` | string | no | e.g. `"Super 95"`. Without it the copy says "fuel fill-ups". |
 | `fuel.peakMonth` | int 1–12 | no | Month with the most fill-ups (chip). |
@@ -34,8 +33,7 @@ Full examples: [`shared/samples/wrapped_full.json`](../shared/samples/wrapped_fu
 | `oil.quizOptions` | int[3] | no | Same rules, one of them `changes`. |
 | `odometer.km` | int | yes, if `odometer` is sent | The **latest reading** the user logged, not the distance driven this year. |
 | `roadside.requests` | int | yes, if `roadside` is sent | |
-| `roadside.completed` | int | no | Chip: "2 of 2 completed". |
-| `roadside.top` | `{name, count}[]` | no | Most requested first. The first is on the card, the second on a chip. |
+| `roadside.top` | `{name, count}[]` | no | Most requested first. Only the first is shown. |
 | `loyalty.pointsEarned` | int | yes, if `loyalty` is sent | Points earned in the year. |
 | `loyalty.cashback` | int | yes, if `loyalty` is sent | The money value of **those same points** (e.g. 1,520 points = EGP 250). The story shows one turning into the other, so the two must match. If either is 0, the story is skipped. |
 | `rank.topPercent` | int 1–100 | no | "Top 5%". Only shown when ≤ 25 by default. The copy says it is based on fill-ups, points and oil changes: rank by those. |
@@ -46,7 +44,7 @@ Full examples: [`shared/samples/wrapped_full.json`](../shared/samples/wrapped_fu
 
 - `fuel.litres`, `fillUps`, `favoriteGrade` and `roadTrip` became `fuel.fills` and `fuel.grade`.
 - New: `user.memberSince`, `car`, `odometer`, `roadside`, `wishes`, `oil.quizOptions`.
-- Removed: `tier`, `offers`, `services`, `loyalty.coins`, `user.cardName` and the other oil details.
+- Removed: `car.driverInitials`, `roadside.completed`, `tier`, `offers`, `services`, `loyalty.coins`, `user.cardName` and the other oil details.
 
 ## Privacy
 

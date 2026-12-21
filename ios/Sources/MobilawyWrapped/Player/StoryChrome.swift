@@ -67,9 +67,8 @@ private struct ProgressSegment: View {
     }
 }
 
-/// "Share this story" pill at the bottom of the middle stories.
+/// "Share this story" pill at the bottom of the middle stories. See-through on every story.
 struct SharePill: View {
-    let darkInk: Bool
     let action: () -> Void
 
     var body: some View {
@@ -82,7 +81,7 @@ struct SharePill: View {
             .foregroundColor(.white)
             .padding(.horizontal, 16)
             .frame(height: 36)
-            .background(Capsule().fill(darkInk ? WColor.navy.opacity(0.85) : Color.black.opacity(0.28)))
+            .background(Capsule().fill(Color.black.opacity(0.28)))
         }
         .buttonStyle(PressableButtonStyle())
     }

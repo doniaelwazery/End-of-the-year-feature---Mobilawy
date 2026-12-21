@@ -36,7 +36,7 @@ Both follow the approved prototype: same 14 stories, copy, layout (375 × 812 ca
 | # | Story | Shown when | Moves on after | Share |
 |---|---|---|---|---|
 | 1 | Intro | always | 6.5 s | |
-| 2 | Time on Mobilawy (or "You joined this year") | `user.memberSince` | 7 s | |
+| 2 | Time on Mobilawy (or "You joined this year") | `user.memberSince` | 7 s | ✓ |
 | 3 | Your car | `car` | 7.5 s | ✓ |
 | 4 | Quiz: guess your fills | `fuel.fills > 0` | 2.2 s after the answer | |
 | 5 | Fuel | `fuel.fills > 0` | 7 s | ✓ |

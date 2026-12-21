@@ -12,8 +12,7 @@
     "year": 2018,
     "isPrimary": true,
     "garageCount": 2,
-    "driverCount": 3,
-    "driverInitials": ["K", "S", "O"]
+    "driverCount": 3
   },
   "fuel": {
     "fills": 180,
@@ -28,11 +27,7 @@
   "odometer": { "km": 86420 },
   "roadside": {
     "requests": 2,
-    "completed": 2,
-    "top": [
-      { "name": "Battery boost", "count": 1 },
-      { "name": "Towing", "count": 1 }
-    ]
+    "top": [{ "name": "Battery boost", "count": 1 }]
   },
   "loyalty": {
     "pointsEarned": 1520,
