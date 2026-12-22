@@ -4,8 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,14 +51,12 @@ import com.mobilawy.wrapped.design.drawArt
 import com.mobilawy.wrapped.design.inPoints
 import com.mobilawy.wrapped.design.keyframes
 import com.mobilawy.wrapped.design.place
-import com.mobilawy.wrapped.design.pop
 import com.mobilawy.wrapped.design.posed
 import com.mobilawy.wrapped.design.rememberCountUp
 import com.mobilawy.wrapped.design.rise
 import com.mobilawy.wrapped.design.wTextStyle
 
-/** 5 · Fuel: the number of fills echoed three times, the monthly average and two chips. */
-@OptIn(ExperimentalLayoutApi::class)
+/** 5 · Fuel: the number of fills echoed three times, and the monthly average. */
 @Composable
 internal fun FuelStory(ctx: StoryContext) {
     val f = ctx.format
@@ -77,19 +73,6 @@ internal fun FuelStory(ctx: StoryContext) {
             if (fuel.perMonth > 0) {
                 WText(f.plural(R.plurals.wrapped_fuel_monthly, fuel.perMonth, f.number(fuel.perMonth)), 15f, color = Color.White,
                     weight = FontWeight.Normal, lineHeight = 21f, align = TextAlign.Center, modifier = Modifier.rise(1f))
-            }
-        }
-
-        FlowRow(
-            Modifier.at(20, 612).width(335.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (!fuel.grade.isNullOrEmpty()) {
-                Chip(f.string(R.string.wrapped_fuel_favoriteGrade, fuel.grade), WColor.Yellow, WColor.Navy, Modifier.pop(1.55f, 2f, 0.6f))
-            }
-            if (fuel.peakMonth != null && fuel.peakMonth in 1..12) {
-                Chip(f.string(R.string.wrapped_fuel_peakMonth, f.month(fuel.peakMonth)), WColor.Navy, Color.White, Modifier.pop(1.7f, -2f, 0.6f))
             }
         }
     }

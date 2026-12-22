@@ -9,7 +9,7 @@ public extension WrappedData {
         user: User(firstName: "Karim", memberSince: MemberSince(year: 2023, month: 3)),
         car: Car(make: "Changan", model: "Benni", year: 2018, isPrimary: true, garageCount: 2,
                  driverCount: 3),
-        fuel: Fuel(fills: 180, grade: "Super 95", peakMonth: 8, quizOptions: [120, 180, 200]),
+        fuel: Fuel(fills: 180, grade: "Super 95", quizOptions: [120, 180, 200]),
         oil: Oil(changes: 3, quizOptions: [2, 3, 5]),
         odometer: Odometer(km: 86420),
         roadside: Roadside(requests: 2, top: [ServiceCount(name: "Battery boost", count: 1)]),

@@ -111,15 +111,12 @@ public extension WrappedData {
         public var fills: Int
         /// e.g. "Super 95".
         public var grade: String?
-        /// 1 = January … 12 = December.
-        public var peakMonth: Int?
         /// Optional quiz answers chosen by the backend: 3 different numbers, one of them `fills`.
         public var quizOptions: [Int]?
 
-        public init(fills: Int, grade: String? = nil, peakMonth: Int? = nil, quizOptions: [Int]? = nil) {
+        public init(fills: Int, grade: String? = nil, quizOptions: [Int]? = nil) {
             self.fills = fills
             self.grade = grade
-            self.peakMonth = peakMonth
             self.quizOptions = quizOptions
         }
 

@@ -64,24 +64,6 @@ struct WhiteCard: View {
     }
 }
 
-/// Tilted pill, e.g. "Super 95 fan".
-struct Chip: View {
-    let text: String
-    let background: Color
-    let foreground: Color
-
-    var body: some View {
-        Text(text)
-            .wFont(14)
-            .foregroundColor(foreground)
-            .lineLimit(1)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(Capsule().fill(background))
-            .fixedSize()
-    }
-}
-
 /// The same number three times: outline, solid, outline. Rows slide in from alternate sides.
 struct EchoNumber: View {
     let text: String

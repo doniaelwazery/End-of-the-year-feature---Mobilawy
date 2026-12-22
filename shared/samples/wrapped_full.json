@@ -17,7 +17,6 @@
   "fuel": {
     "fills": 180,
     "grade": "Super 95",
-    "peakMonth": 8,
     "quizOptions": [120, 180, 200]
   },
   "oil": {

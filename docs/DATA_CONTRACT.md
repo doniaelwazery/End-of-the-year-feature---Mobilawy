@@ -27,7 +27,6 @@ Full examples: [`shared/samples/wrapped_full.json`](../shared/samples/wrapped_fu
 | `car.driverCount` | int | no | People who share this car. |
 | `fuel.fills` | int | yes, if `fuel` is sent | Number of fill-ups with `grade` in the year. |
 | `fuel.grade` | string | no | e.g. `"Super 95"`. Without it the copy says "fuel fill-ups". |
-| `fuel.peakMonth` | int 1–12 | no | Month with the most fill-ups (chip). |
 | `fuel.quizOptions` | int[3] | no | Quiz answers: 3 different numbers, one of them `fills`. If missing or invalid, the apps generate them. |
 | `oil.changes` | int | yes, if `oil` is sent | Oil changes in the year. |
 | `oil.quizOptions` | int[3] | no | Same rules, one of them `changes`. |

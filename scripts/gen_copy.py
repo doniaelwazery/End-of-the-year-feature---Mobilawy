@@ -63,8 +63,6 @@ COPY = [
     ("5 · Fuel", {
         "fuel.fills": "{1} fills",
         "fuel.fillsNoGrade": "fuel fill-ups",
-        "fuel.favoriteGrade": "{1} fan",
-        "fuel.peakMonth": "Peak month: {1}",
     }),
     ("7 · Oil", {
         "oil.min": "MIN",

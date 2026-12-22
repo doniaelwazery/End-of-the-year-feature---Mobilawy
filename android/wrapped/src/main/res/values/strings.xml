@@ -53,8 +53,6 @@
     <!-- 5 · Fuel -->
     <string name="wrapped_fuel_fills">%1$s fills</string>
     <string name="wrapped_fuel_fillsNoGrade">fuel fill-ups</string>
-    <string name="wrapped_fuel_favoriteGrade">%1$s fan</string>
-    <string name="wrapped_fuel_peakMonth">Peak month: %1$s</string>
 
     <!-- 7 · Oil -->
     <string name="wrapped_oil_min">MIN</string>

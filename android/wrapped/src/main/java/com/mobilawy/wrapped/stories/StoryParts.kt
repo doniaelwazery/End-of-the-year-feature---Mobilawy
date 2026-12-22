@@ -71,18 +71,6 @@ internal fun WhiteCard(label: String, title: String, modifier: Modifier, caption
     }
 }
 
-/** Tilted pill, e.g. "Super 95 fan". */
-@Composable
-internal fun Chip(text: String, background: Color, foreground: Color, modifier: Modifier = Modifier) {
-    WText(
-        text, 14f, color = foreground, maxLines = 1, softWrap = false,
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(background)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-    )
-}
-
 /**
  * The same number three times: outline, solid, outline. Rows slide in from alternate sides.
  * [countTo] counts the middle row up to a value; null shows it still.

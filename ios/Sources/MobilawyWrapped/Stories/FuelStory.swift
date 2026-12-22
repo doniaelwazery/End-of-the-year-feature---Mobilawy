@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 5 · Fuel: the number of fills echoed three times, the monthly average and two chips.
+/// 5 · Fuel: the number of fills echoed three times, and the monthly average.
 struct FuelStory: View {
     let ctx: StoryContext
 
@@ -28,19 +28,6 @@ struct FuelStory: View {
             .frame(width: 327)
             .fixedSize(horizontal: false, vertical: true)
             .at(24, 502)
-
-            CenteredFlowLayout(spacing: 8) {
-                if let grade = fuel.grade, !grade.isEmpty {
-                    Chip(text: L10n.format("fuel.favoriteGrade", grade), background: WColor.yellow, foreground: WColor.navy)
-                        .pop(1.55, rotation: 2, duration: 0.6)
-                }
-                if let month = fuel.peakMonth, (1...12).contains(month) {
-                    Chip(text: L10n.format("fuel.peakMonth", ctx.format.month(month)), background: WColor.navy, foreground: .white)
-                        .pop(1.7, rotation: -2, duration: 0.6)
-                }
-            }
-            .frame(width: 335)
-            .at(20, 612)
         }
     }
 
