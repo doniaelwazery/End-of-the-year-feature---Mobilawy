@@ -5,12 +5,12 @@ The iOS and Android apps do not use them yet: their animations are still coded n
 
 **No background colour inside.** Every file is transparent. The app sets the screen colour behind it.
 
-**No user data inside.** There is no text, number, image or font in these files. The app draws every name, number and label as live text on top.
+**No user data inside.** There are no text layers, images or fonts in these files. The app draws every name, number and label as live text on top. The only lettering is the printed label on the oil jar, drawn as shapes.
 
 | File | Screen | Length | Play | Colour the app puts behind it |
 |---|---|---|---|---|
 | `car_night_drive.json` | Your car | 7.5 s | once | gradient, top to bottom: `#000B33`, `#0A2A78` at 45%, `#0C479D` |
-| `oil_pour.json` | Oil changes | 6.8 s | once | `#F2AC33` |
+| `oil_pour.json` | Oil changes | 7.7 s | once | `#F2AC33` |
 | `odometer_gauge.json` | Odometer | 7.5 s | once | red gradient, 143°: `#F24A3F`, `#D72027` at 55%, `#B5161C` |
 | `points_to_money_back.json` | Earned points: falling points and blank note | 7.5 s | once | above y 396: `#1A5FC4` to `#0A3878`; below: `#FE000C` to `#B0000A` |
 | `points_to_money_slot.json` | Earned points: machine slot | 7.5 s | once | same screen |
@@ -49,7 +49,8 @@ The note moves, so the live amount has to move with it. The note is 295 × 156 a
 ## Good to know
 
 - The odometer needle and arc always stop at the same place. They are decoration and do not show the user's reading. The oil gauge works the same way.
-- The jug shows only the brand word. The product name and grade are left out because they can differ per user.
+- The oil jar is always Mobil 1 5W-30, 4L, for every user. It is an illustration and does not show the oil the user bought.
+- In `oil_pour`, the cap comes off first and the oil starts at 2.65 s. Start the live number at 3.15 s and count for 2 s, in step with the gauge. The native apps still have the older jug and timing.
 - The suspense glow uses soft gradients in place of the prototype's blur, which Lottie players on phones do not support.
 - `confetti` and `new_year_fireworks_loop` have the most moving pieces. Test them on a low-end Android phone.
 - Checked in the web player (lottie-web 5.12.2). Not yet tested with lottie-ios or lottie-android.
