@@ -9,6 +9,7 @@ The iOS and Android apps do not use them yet: their animations are still coded n
 
 | File | Screen | Length | Play | Colour the app puts behind it |
 |---|---|---|---|---|
+| `car_night_drive.json` | Your car | 7.5 s | once | gradient, top to bottom: `#000B33`, `#0A2A78` at 45%, `#0C479D` |
 | `oil_pour.json` | Oil changes | 6.8 s | once | `#F2AC33` |
 | `odometer_gauge.json` | Odometer | 7.5 s | once | red gradient, 143°: `#F24A3F`, `#D72027` at 55%, `#B5161C` |
 | `points_to_money_back.json` | Earned points: falling points and blank note | 7.5 s | once | above y 396: `#1A5FC4` to `#0A3878`; below: `#FE000C` to `#B0000A` |
@@ -29,6 +30,7 @@ The iOS and Android apps do not use them yet: their animations are still coded n
 
 - **Earned points:** `points_to_money_back`, then the live text, then `points_to_money_slot` on top. The amount must come out from under the slot.
 - **Top %:** `ranking_top_background_loop`, then the badge and live text, then `confetti` on top.
+- **Your car:** the Lottie file, then the live plate, "Primary car" tag and the two stat cards on top.
 - **All others:** the Lottie file, then the live text on top.
 
 ## The amount on the note
