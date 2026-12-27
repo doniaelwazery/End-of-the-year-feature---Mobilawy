@@ -49,7 +49,7 @@ The note moves, so the live amount has to move with it. The note is 295 × 156 a
 ## Good to know
 
 - The odometer needle and arc always stop at the same place. They are decoration and do not show the user's reading. The oil gauge works the same way.
-- The oil jar is always Mobil 1 5W-30, 4L, for every user. It is an illustration and does not show the oil the user bought.
+- The oil jar is always Mobil 1 FS 5W-40, 4L, for every user. It is an illustration and does not show the oil the user bought.
 - In `oil_pour`, the cap comes off first and the oil starts at 2.65 s. Start the live number at 3.15 s and count for 2 s, in step with the gauge. The native apps still have the older jug and timing.
 - The suspense glow uses soft gradients in place of the prototype's blur, which Lottie players on phones do not support.
 - `confetti` and `new_year_fireworks_loop` have the most moving pieces. Test them on a low-end Android phone.
