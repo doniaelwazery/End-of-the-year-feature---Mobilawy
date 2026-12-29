@@ -14,8 +14,6 @@ The iOS and Android apps do not use them yet: their animations are still coded n
 | `odometer_gauge.json` | Odometer | 7.5 s | once | red gradient, 143°: `#F24A3F`, `#D72027` at 55%, `#B5161C` |
 | `points_to_money_back.json` | Earned points: falling points and blank note | 7.5 s | once | above y 396: `#1A5FC4` to `#0A3878`; below: `#FE000C` to `#B0000A` |
 | `points_to_money_slot.json` | Earned points: machine slot | 7.5 s | once | same screen |
-| `points_to_wallet.json` | Earned points, option 1: cash drops into a wallet | 7.5 s | once | same screen |
-| `points_to_jar.json` | Earned points, option 2: points saved in a jar | 7.5 s | once | above y 568: `#1A5FC4` to `#0A3878`; below: `#FE000C` to `#B0000A` |
 | `ranking_suspense_background_loop.json` | "You ranked…" | 3.2 s | loop | `#001033` |
 | `ranking_top_background_loop.json` | Top % | 3.67 s | loop | `#F2AC33` |
 | `confetti.json` | Top % | 4 s | once | same screen |
@@ -31,7 +29,6 @@ The iOS and Android apps do not use them yet: their animations are still coded n
 ## Layer order
 
 - **Earned points:** `points_to_money_back`, then the live text, then `points_to_money_slot` on top. The amount must come out from under the slot.
-- **Earned points, options 1 and 2:** one file each (`points_to_wallet` or `points_to_jar`), then the live text on top. They show no money amount. The team has not picked one yet; the pick replaces the two `points_to_money` files.
 - **Top %:** `ranking_top_background_loop`, then the badge and live text, then `confetti` on top.
 - **Your car:** the Lottie file, then the live plate, "Primary car" tag and the two stat cards on top.
 - **All others:** the Lottie file, then the live text on top.
@@ -51,7 +48,7 @@ The note moves, so the live amount has to move with it. The note is 295 × 156 a
 
 ## Good to know
 
-- The odometer needle and arc always stop at the same place. They are decoration and do not show the user's reading. The oil gauge and the pile of points in the jar work the same way.
+- The odometer needle and arc always stop at the same place. They are decoration and do not show the user's reading. The oil gauge works the same way.
 - The oil jar is always Mobil 1 FS 5W-40, 4L, for every user. It is an illustration and does not show the oil the user bought.
 - In `oil_pour`, the cap comes off first and the oil starts at 2.65 s. Start the live number at 3.15 s and count for 2 s, in step with the gauge. The native apps still have the older jug and timing.
 - The suspense glow uses soft gradients in place of the prototype's blur, which Lottie players on phones do not support.
